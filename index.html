@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calculadora POS - Variedades Teresita</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              850: '#151e32',
+              900: '#0f172a',
+              950: '#090d16'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .calc-btn:active {
+      transform: scale(0.96);
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- TOP BAR: BRAND & BCV RATE -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-800 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 font-bold text-white text-xl">
+          VT
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight text-white">Variedades Teresita</h1>
+          <p class="text-xs text-slate-400">Calculadora POS &amp; Precios al Día</p>
+        </div>
+      </div>
+
+      <!-- BCV RATE WIDGET -->
+      <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-inner">
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1.5">
+            <span id="bcv-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tasa BCV</span>
+            <span id="bcv-date" class="text-[10px] text-slate-500 hidden sm:inline"></span>
+          </div>
+          <div class="flex items-center gap-1 mt-0.5">
+            <span class="text-xs font-bold text-emerald-400">Bs.</span>
+            <input
+              id="bcv-input"
+              type="number"
+              step="0.01"
+              value="936.96"
+              class="font-mono-num w-24 bg-transparent text-white font-bold text-sm sm:text-base focus:outline-none focus:ring-1 focus:ring-emerald-500 rounded px-1"
+              title="Toca para editar manualmente la tasa del dólar"
+            />
+          </div>
+        </div>
+        <button
+          id="refresh-bcv-btn"
+          onclick="fetchBCVRate(true)"
+          class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
+          title="Actualizar tasa BCV ahora"
+        >
+          <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="flex items-center gap-2">
+        <button
+          onclick="openImageModal('upload')"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-semibold transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Subir Lista / Foto</span>
+        </button>
+
+        <button
+          onclick="openProductsModal()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition"
+        >
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          <span>Productos</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- LEFT COLUMN: CATALOG & SEARCH (7 cols on lg) -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      <!-- Search & View Photo shortcut -->
+      <div class="flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar producto (ej: pañal, huevo, harina, galleta)..."
+            oninput="renderCatalog()"
+            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-900 border border-slate-700/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition"
+          />
+          <button
+            id="clear-search"
+            onclick="document.getElementById('search-input').value=''; renderCatalog();"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs"
+          >
+            ✕
+          </button>
+        </div>
+
+        <button
+          id="view-saved-photo-btn"
+          onclick="openImageModal('viewer')"
+          class="hidden items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-semibold transition whitespace-nowrap"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span>Ver Foto de Lista (<span id="saved-photos-count">0</span>)</span>
+        </button>
+      </div>
+
+      <!-- Category Tabs -->
+      <div id="category-tabs" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+
+      <!-- Products Grid -->
+      <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[58vh] lg:max-h-[68vh] overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- RIGHT COLUMN: MODERN CALCULATOR & TICKET (5 cols on lg) -->
+    <section class="lg:col-span-5 flex flex-col gap-3">
+
+      <!-- DIGITAL DISPLAY SCREEN -->
+      <div class="rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-700/90 p-4 shadow-2xl">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+          <span class="uppercase tracking-wider font-semibold">Total a Cobrar</span>
+          <span id="items-count-badge" class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full font-mono-num">0 artículos</span>
+        </div>
+
+        <!-- USD Total -->
+        <div class="flex items-baseline justify-between border-b border-slate-800/90 pb-2.5">
+          <span class="text-sm font-bold text-emerald-400">USD ($)</span>
+          <span id="total-usd" class="font-mono-num text-3xl sm:text-4xl font-extrabold text-white tracking-tight">$0.00</span>
+        </div>
+
+        <!-- VES Totals (Exact & Rounded) -->
+        <div class="grid grid-cols-2 gap-2 pt-2.5">
+          <div class="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800">
+            <div class="text-[11px] text-slate-400 font-medium">Bolívares Exactos</div>
+            <div id="total-ves-exact" class="font-mono-num text-base sm:text-lg font-bold text-slate-200 mt-0.5">Bs. 0,00</div>
+          </div>
+          <div class="bg-emerald-950/40 rounded-xl p-2.5 border border-emerald-500/30">
+            <div class="text-[11px] text-emerald-300 font-semibold flex items-center justify-between">
+              <span>Bs. Redondeado</span>
+              <span class="text-[9px] bg-emerald-500/20 px-1.5 rounded">10</span>
+            </div>
+            <div id="total-ves-round" class="font-mono-num text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">Bs. 0</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Row -->
+        <div class="grid grid-cols-3 gap-2 mt-3">
+          <button
+            onclick="openChangeModal()"
+            class="py-2 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold transition flex items-center justify-center gap-1"
+          >
+            <span>💵 Vuelto</span>
+          </button>
+          <button
+            onclick="copyTicketWhatsApp()"
+            class="py-2 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition flex items-center justify-center gap-1"
+          >
+            <span>📋 Copiar</span>
+          </button>
+          <button
+            onclick="clearCart()"
+            class="py-2 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition flex items-center justify-center gap-1"
+          >
+            <span>🗑️ Limpiar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MODE SWITCHER: TICKET VS KEYPAD CALCULATOR -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button
+          id="tab-ticket-btn"
+          onclick="switchRightTab('ticket')"
+          class="py-2 rounded-lg text-xs font-bold bg-slate-800 text-white shadow transition"
+        >
+          🧾 Cuenta Actual
+        </button>
+        <button
+          id="tab-keypad-btn"
+          onclick="switchRightTab('keypad')"
+          class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition"
+        >
+          🔢 Teclado Calculadora
+        </button>
+      </div>
+
+      <!-- TAB 1: CURRENT TICKET LIST -->
+      <div id="panel-ticket" class="flex-1 bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex flex-col min-h-[240px] max-h-[360px]">
+        <div id="ticket-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+          <!-- Ticket items rendered here -->
+        </div>
+      </div>
+
+      <!-- TAB 2: CLASSIC / MODERN CALCULATOR KEYPAD -->
+      <div id="panel-keypad" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex-col gap-2.5">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-right">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <span id="calc-expression" class="font-mono-num truncate">0</span>
+            <div class="flex gap-1">
+              <button
+                id="calc-curr-usd"
+                onclick="setCalcCurrency('USD')"
+                class="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]"
+              >USD $</button>
+              <button
+                id="calc-curr-ves"
+                onclick="setCalcCurrency('VES')"
+                class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]"
+              >Bs.</button>
+            </div>
+          </div>
+          <div id="calc-display" class="font-mono-num text-2xl font-bold text-white truncate">0</div>
+          <div id="calc-converted" class="font-mono-num text-xs text-emerald-400 mt-0.5">= Bs. 0,00</div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5 font-mono-num text-base font-bold">
+          <button onclick="calcClear()" class="calc-btn py-3 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">C</button>
+          <button onclick="calcBackspace()" class="calc-btn py-3 rounded-xl bg-slate-800 text-slate-200 hover:bg-slate-700">⌫</button>
+          <button onclick="calcOp('/')" class="calc-btn py-3 rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700">÷</button>
+          <button onclick="calcOp('*')" class="calc-btn py-3 rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700">×</button>
+
+          <button onclick="calcDigit('7')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">7</button>
+          <button onclick="calcDigit('8')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">8</button>
+          <button onclick="calcDigit('9')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">9</button>
+          <button onclick="calcOp('-')" class="calc-btn py-3 rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700">−</button>
+
+          <button onclick="calcDigit('4')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">4</button>
+          <button onclick="calcDigit('5')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">5</button>
+          <button onclick="calcDigit('6')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">6</button>
+          <button onclick="calcOp('+')" class="calc-btn py-3 rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700">+</button>
+
+          <button onclick="calcDigit('1')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">1</button>
+          <button onclick="calcDigit('2')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">2</button>
+          <button onclick="calcDigit('3')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">3</button>
+          <button onclick="calcEquals()" class="calc-btn py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500">=</button>
+
+          <button onclick="calcDigit('0')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">0</button>
+          <button onclick="calcDigit('.')" class="calc-btn py-3 rounded-xl bg-slate-800/70 text-white hover:bg-slate-700">.</button>
+          <button onclick="addCalcAmountToTicket()" class="calc-btn col-span-2 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-sans text-xs font-extrabold">
+            + Sumar a Cuenta
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: SUBIR LISTA / FOTO & ESCANEO INTELIGENTE DE PRECIOS -->
+  <!-- ========================================================= -->
+  <div id="image-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📸</span>
+          <div>
+            <h2 class="font-bold text-white text-sm sm:text-base">Lista de Precios en Imagen &amp; Escáner</h2>
+            <p class="text-[11px] text-slate-400">Sube tu foto actualizada, consúltala con zoom o actualiza precios automáticamente</p>
+          </div>
+        </div>
+        <button onclick="closeImageModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="flex border-b border-slate-800 bg-slate-950/60 px-4 pt-2 gap-2">
+        <button id="img-tab-upload" onclick="switchImageSubtab('upload')" class="px-3 py-2 text-xs font-bold border-b-2 border-amber-400 text-amber-300">
+          1. Subir y Escanear Foto
+        </button>
+        <button id="img-tab-viewer" onclick="switchImageSubtab('viewer')" class="px-3 py-2 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white">
+          2. Visor de Listas Guardadas (<span id="modal-photo-count">0</span>)
+        </button>
+      </div>
+
+      <!-- Content -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- SUBTAB UPLOAD & SCAN -->
+        <div id="img-panel-upload" class="space-y-4">
+          <div class="border-2 border-dashed border-slate-700 hover:border-amber-400/70 rounded-2xl p-5 text-center bg-slate-950/50 transition">
+            <input
+              id="price-image-input"
+              type="file"
+              accept="image/*"
+              multiple
+              onchange="handleImageUpload(event)"
+              class="hidden"
+            />
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-12 h-12 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center text-2xl">🖼️</div>
+              <p class="text-sm font-semibold text-white">Selecciona o toma foto de tu lista de precios</p>
+              <p class="text-xs text-slate-400 max-w-md">Puedes subir 1 o 2 capturas de tu Excel. Se guardarán en tu dispositivo para verlas rápido y podrás actualizar los precios con un toque.</p>
+              <div class="flex flex-wrap justify-center gap-2 mt-2">
+                <button
+                  onclick="document.getElementById('price-image-input').click()"
+                  class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition"
+                >
+                  📁 Elegir Imágenes / Cámara
+                </button>
+                <button
+                  id="restore-backup-btn"
+                  onclick="restorePriceBackup()"
+                  class="hidden px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs transition"
+                >
+                  ↩️ Restaurar Precios Anteriores
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Uploaded preview strip -->
+          <div id="uploaded-preview-area" class="hidden space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-300">Imágenes cargadas listas para consultar o escanear:</span>
+              <button
+                id="scan-ocr-btn"
+                onclick="scanUploadedImagesWithOCR()"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5"
+              >
+                <span>✨ Leer Precios de la Imagen</span>
+              </button>
+            </div>
+            <div id="preview-thumbnails" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- OCR Progress -->
+          <div id="ocr-progress-box" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="ocr-status-text" class="text-amber-300 font-semibold">Analizando imagen...</span>
+              <span id="ocr-percent" class="font-mono-num text-slate-400">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="ocr-bar" class="h-full bg-amber-400 transition-all duration-200" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Detected Changes Review Table -->
+          <div id="ocr-results-box" class="hidden space-y-3 bg-slate-950 border border-emerald-500/40 rounded-2xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-emerald-400">Revisión de Precios Detectados</h3>
+                <p class="text-[11px] text-slate-400">Verifica o ajusta cualquier número antes de guardar en la calculadora.</p>
+              </div>
+              <div id="detected-bcv-pill" class="hidden items-center gap-2 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl text-xs">
+                <span class="text-slate-400">Tasa BCV en foto:</span>
+                <input id="detected-bcv-val" type="number" step="0.01" class="font-mono-num w-20 bg-slate-800 text-emerald-400 font-bold px-1.5 py-0.5 rounded" />
+              </div>
+            </div>
+
+            <div class="max-h-60 overflow-y-auto border border-slate-800 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-900 text-slate-400 sticky top-0">
+                  <tr>
+                    <th class="p-2">Aplicar</th>
+                    <th class="p-2">Producto</th>
+                    <th class="p-2">Actual ($)</th>
+                    <th class="p-2">Nuevo ($)</th>
+                  </tr>
+                </thead>
+                <tbody id="ocr-diff-tbody" class="divide-y divide-slate-800"></tbody>
+              </table>
+            </div>
+
+            <div class="flex justify-end gap-2">
+              <button onclick="document.getElementById('ocr-results-box').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">
+                Cancelar
+              </button>
+              <button onclick="applyScannedPrices()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">
+                ✅ Guardar Precios en la Calculadora
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB VIEWER WITH ZOOM -->
+        <div id="img-panel-viewer" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+            <div id="viewer-selector-btns" class="flex gap-1.5 flex-wrap"></div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustZoom(-0.25)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">➖</button>
+              <span id="zoom-level-label" class="font-mono-num text-xs text-slate-300 w-12 text-center">100%</span>
+              <button onclick="adjustZoom(0.25)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">➕</button>
+              <button onclick="resetZoom()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Ajustar</button>
+              <button onclick="deleteCurrentViewerPhoto()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold">🗑️</button>
+            </div>
+          </div>
+
+          <div class="w-full h-[55vh] overflow-auto bg-slate-950 border border-slate-800 rounded-xl flex items-start justify-center p-2">
+            <img id="viewer-main-img" src="" alt="Lista de precios" class="transition-transform duration-150 origin-top-left max-w-none" style="transform: scale(1);" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: GESTOR DE PRODUCTOS (EDITAR / AGREGAR) -->
+  <!-- ========================================================= -->
+  <div id="products-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <h2 class="font-bold text-white text-base">Gestionar Catálogo de Productos</h2>
+        <button onclick="closeProductsModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+      </div>
+
+      <div class="p-4 border-b border-slate-800 bg-slate-950/50 space-y-2">
+        <p class="text-xs font-semibold text-emerald-400">Agregar Nuevo Producto</p>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="new-prod-name" type="text" placeholder="Nombre (ej: Harina P.A.N.)" class="sm:col-span-5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+          <select id="new-prod-cat" class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+            <option value="VÍVERES">VÍVERES</option>
+            <option value="COMBOS Y REFRESCOS">COMBOS Y REFRESCOS</option>
+            <option value="CHARCUTERÍA">CHARCUTERÍA</option>
+            <option value="HIGIENE">HIGIENE</option>
+            <option value="CHUCHERÍAS">CHUCHERÍAS</option>
+            <option value="FÁRMACOS">FÁRMACOS</option>
+          </select>
+          <input id="new-prod-price" type="number" step="0.01" placeholder="Precio $" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono-num" />
+          <button onclick="addNewProduct()" class="sm:col-span-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">+</button>
+        </div>
+      </div>
+
+      <div class="p-3 border-b border-slate-800 flex items-center justify-between gap-2">
+        <input id="manage-search" type="text" oninput="renderManageList()" placeholder="Filtrar productos para editar..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white" />
+        <button onclick="resetDefaultCatalog()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Restaurar Lista Original</button>
+      </div>
+
+      <div id="manage-products-list" class="flex-1 overflow-y-auto p-3 space-y-1.5"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: CALCULAR VUELTO -->
+  <!-- ========================================================= -->
+  <div id="change-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-white text-base">💵 Calculadora de Vuelto</h3>
+        <button onclick="document.getElementById('change-modal').classList.add('hidden')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-between items-center">
+        <span class="text-xs text-slate-400">Total de la cuenta:</span>
+        <div class="text-right font-mono-num">
+          <div id="change-total-usd" class="text-base font-bold text-white">$0.00</div>
+          <div id="change-total-ves" class="text-xs text-emerald-400">Bs. 0</div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs text-slate-300 font-semibold">Cliente paga en Dólares ($):</label>
+        <div class="flex gap-1.5">
+          <button onclick="setPaidUSD(5)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono-num text-xs font-bold">$5</button>
+          <button onclick="setPaidUSD(10)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono-num text-xs font-bold">$10</button>
+          <button onclick="setPaidUSD(20)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono-num text-xs font-bold">$20</button>
+          <button onclick="setPaidUSD(50)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-mono-num text-xs font-bold">$50</button>
+        </div>
+        <input id="paid-usd-input" type="number" step="0.01" oninput="computeChange()" placeholder="Monto recibido en $" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono-num text-white text-sm" />
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-xs text-slate-300 font-semibold">Y/o paga en Bolívares (Bs.):</label>
+        <input id="paid-ves-input" type="number" step="1" oninput="computeChange()" placeholder="Monto recibido en Bs." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono-num text-white text-sm" />
+      </div>
+
+      <div class="bg-emerald-950/40 border border-emerald-500/40 rounded-xl p-3.5 text-center">
+        <div class="text-xs text-emerald-300 font-semibold">Vuelto a entregar</div>
+        <div id="change-result-usd" class="font-mono-num text-2xl font-extrabold text-white mt-1">$0.00</div>
+        <div id="change-result-ves" class="font-mono-num text-sm font-bold text-emerald-400">o Bs. 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-800 border border-slate-600 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-2xl"></div>
+
+  <!-- TESSERACT.JS FOR CLIENT-SIDE IMAGE TEXT EXTRACTION -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. CATÁLOGO PRE-CARGADO DESDE LAS IMÁGENES DE VARIEDADES TERESITA
+    // =========================================================================
+    const DEFAULT_PRODUCTS = [
+      // COMBOS Y REFRESCOS
+      { id: 'c1', name: 'TEQUEÑOS', category: 'COMBOS Y REFRESCOS', price: 2.00 },
+      { id: 'c2', name: 'PASTELITOS', category: 'COMBOS Y REFRESCOS', price: 2.20 },
+      { id: 'c3', name: 'REFRESCO 350ML', category: 'COMBOS Y REFRESCOS', price: 0.65 },
+      { id: 'c4', name: 'COCA-COLA 1L', category: 'COMBOS Y REFRESCOS', price: 1.10 },
+      { id: 'c5', name: 'RETORNABLE', category: 'COMBOS Y REFRESCOS', price: 1.00 },
+      { id: 'c6', name: 'REFRESCO 1.5L', category: 'COMBOS Y REFRESCOS', price: 1.60 },
+      { id: 'c7', name: 'COCA-COLA 2L', category: 'COMBOS Y REFRESCOS', price: 1.80 },
+      { id: 'c8', name: 'JUGO DEL VALLE 500ML', category: 'COMBOS Y REFRESCOS', price: 0.82 },
+      { id: 'c9', name: 'JUGO DEL VALLE', category: 'COMBOS Y REFRESCOS', price: 1.67 },
+      { id: 'c10', name: 'JUGO P FRUBYS', category: 'COMBOS Y REFRESCOS', price: 0.70 },
+      { id: 'c11', name: 'JUGO UFRESH', category: 'COMBOS Y REFRESCOS', price: 0.60 },
+      { id: 'c12', name: 'JUGO FRUBYS', category: 'COMBOS Y REFRESCOS', price: 1.20 },
+      { id: 'c13', name: 'POWERADE', category: 'COMBOS Y REFRESCOS', price: 1.80 },
+      { id: 'c14', name: 'MALTA 1.5L', category: 'COMBOS Y REFRESCOS', price: 2.15 },
+      { id: 'c15', name: 'MALTA', category: 'COMBOS Y REFRESCOS', price: 1.10 },
+      { id: 'c16', name: 'AGUA', category: 'COMBOS Y REFRESCOS', price: 0.60 },
+      { id: 'c17', name: 'HELADOS', category: 'COMBOS Y REFRESCOS', price: 1.20 },
+      { id: 'c18', name: 'SALSA', category: 'COMBOS Y REFRESCOS', price: 0.40 },
+
+      // CHARCUTERÍA
+      { id: 'ch1', name: 'CHORIZO', category: 'CHARCUTERÍA', price: 8.00 },
+      { id: 'ch2', name: 'CARTÓN DE HUEVOS', category: 'CHARCUTERÍA', price: 8.00 },
+      { id: 'ch3', name: 'HUEVO POR UNIDAD', category: 'CHARCUTERÍA', price: 0.26 },
+      { id: 'ch4', name: 'JAMÓN', category: 'CHARCUTERÍA', price: 8.50 },
+      { id: 'ch5', name: 'JAMÓN AREPERO', category: 'CHARCUTERÍA', price: 8.50 },
+      { id: 'ch6', name: 'MEDIO CARTÓN DE HUEVOS', category: 'CHARCUTERÍA', price: 4.00 },
+      { id: 'ch7', name: 'MORTADELA', category: 'CHARCUTERÍA', price: 6.50 },
+      { id: 'ch8', name: 'MUSLOS DE POLLO', category: 'CHARCUTERÍA', price: 3.80 },
+      { id: 'ch9', name: 'NATA', category: 'CHARCUTERÍA', price: 4.00 },
+      { id: 'ch10', name: 'PUERCO', category: 'CHARCUTERÍA', price: 8.00 },
+      { id: 'ch11', name: 'QUESO (KG)', category: 'CHARCUTERÍA', price: 9.00 },
+      { id: 'ch12', name: 'SALCHICHA (1)', category: 'CHARCUTERÍA', price: 0.27 },
+      { id: 'ch13', name: 'SALCHICHA (22)', category: 'CHARCUTERÍA', price: 6.00 },
+
+      // VÍVERES
+      { id: 'v1', name: 'ACEITE 250ML', category: 'VÍVERES', price: 1.50 },
+      { id: 'v2', name: 'ACEITE 500ML', category: 'VÍVERES', price: 2.40 },
+      { id: 'v3', name: 'ACEITE 900ML', category: 'VÍVERES', price: 3.00 },
+      { id: 'v4', name: 'AJO', category: 'VÍVERES', price: 0.29 },
+      { id: 'v5', name: 'ALIÑO', category: 'VÍVERES', price: 0.35 },
+      { id: 'v6', name: 'ARROZ', category: 'VÍVERES', price: 1.30 },
+      { id: 'v7', name: 'AZÚCAR', category: 'VÍVERES', price: 1.80 },
+      { id: 'v8', name: 'BOKA', category: 'VÍVERES', price: 0.45 },
+      { id: 'v9', name: 'CAFÉ 100GR AMANECER', category: 'VÍVERES', price: 1.50 },
+      { id: 'v10', name: 'CAFÉ 100GR NONA', category: 'VÍVERES', price: 1.50 },
+      { id: 'v11', name: 'CAFÉ 200GR NONA', category: 'VÍVERES', price: 1.98 },
+      { id: 'v12', name: 'CAFÉ 200GR AMANECER', category: 'VÍVERES', price: 2.98 },
+      { id: 'v13', name: 'CAFÉ PEQUEÑO', category: 'VÍVERES', price: 0.70 },
+      { id: 'v14', name: 'CUBITO', category: 'VÍVERES', price: 0.15 },
+      { id: 'v15', name: 'HARINA JUANA', category: 'VÍVERES', price: 1.20 },
+      { id: 'v16', name: 'HARINA MIMASA', category: 'VÍVERES', price: 0.95 },
+      { id: 'v17', name: 'LECHE', category: 'VÍVERES', price: 2.60 },
+      { id: 'v18', name: 'MANTEQUILLA NELLY', category: 'VÍVERES', price: 1.80 },
+      { id: 'v19', name: 'MAYONESA', category: 'VÍVERES', price: 2.66 },
+      { id: 'v20', name: 'MAYONESA KRAFT', category: 'VÍVERES', price: 2.60 },
+      { id: 'v21', name: 'MAYONESA TETA', category: 'VÍVERES', price: 0.25 },
+      { id: 'v22', name: 'MANTEQUILLA MAVESA', category: 'VÍVERES', price: 1.95 },
+      { id: 'v23', name: 'MANTEQUILLA', category: 'VÍVERES', price: 1.50 },
+      { id: 'v24', name: 'MOSTAZA', category: 'VÍVERES', price: 0.25 },
+      { id: 'v25', name: 'PASTA CORTA', category: 'VÍVERES', price: 1.32 },
+      { id: 'v26', name: 'PASTA LARGA 1/2KG', category: 'VÍVERES', price: 1.10 },
+      { id: 'v27', name: 'PASTA LARGA KG', category: 'VÍVERES', price: 1.90 },
+      { id: 'v28', name: 'SAL', category: 'VÍVERES', price: 0.70 },
+      { id: 'v29', name: 'SALSA NEGRA', category: 'VÍVERES', price: 1.82 },
+      { id: 'v30', name: 'SALSA TOMATE', category: 'VÍVERES', price: 2.00 },
+      { id: 'v31', name: 'TRIFOGÓN', category: 'VÍVERES', price: 0.10 },
+
+      // HIGIENE
+      { id: 'h1', name: 'AROMAX', category: 'HIGIENE', price: 0.40 },
+      { id: 'h2', name: 'CHAMPÚ SAVITAL', category: 'HIGIENE', price: 0.70 },
+      { id: 'h3', name: 'CHAMPÚ PANTENE', category: 'HIGIENE', price: 0.60 },
+      { id: 'h4', name: 'CREMA DENTAL', category: 'HIGIENE', price: 1.80 },
+      { id: 'h5', name: 'DESODORANTE', category: 'HIGIENE', price: 0.70 },
+      { id: 'h6', name: 'JABÓN ALIVE', category: 'HIGIENE', price: 2.00 },
+      { id: 'h7', name: 'JABÓN ESPECIAL', category: 'HIGIENE', price: 1.15 },
+      { id: 'h8', name: 'JABÓN LEMON', category: 'HIGIENE', price: 1.10 },
+      { id: 'h9', name: 'JABÓN LLAVES', category: 'HIGIENE', price: 1.20 },
+      { id: 'h10', name: 'JABÓN 3B', category: 'HIGIENE', price: 1.30 },
+      { id: 'h11', name: 'JABÓN LLAVES POLVO', category: 'HIGIENE', price: 1.96 },
+      { id: 'h12', name: 'LISO', category: 'HIGIENE', price: 1.35 },
+      { id: 'h13', name: 'NUTRIBELLA', category: 'HIGIENE', price: 1.35 },
+      { id: 'h14', name: 'PAÑAL', category: 'HIGIENE', price: 0.40 },
+      { id: 'h15', name: 'PAPEL HIGIÉNICO', category: 'HIGIENE', price: 2.50 },
+      { id: 'h16', name: 'PAPEL HIGIÉNICO UNIDAD', category: 'HIGIENE', price: 0.60 },
+      { id: 'h17', name: 'RASURADORA', category: 'HIGIENE', price: 1.30 },
+      { id: 'h18', name: 'SUAVIZANTE', category: 'HIGIENE', price: 1.00 },
+      { id: 'h19', name: 'TOALLAS', category: 'HIGIENE', price: 0.15 },
+
+      // CHUCHERÍAS
+      { id: 'g1', name: 'BRINKY', category: 'CHUCHERÍAS', price: 0.35 },
+      { id: 'g2', name: 'CHEESETRIS', category: 'CHUCHERÍAS', price: 1.10 },
+      { id: 'g3', name: 'CHOCO SAFARI', category: 'CHUCHERÍAS', price: 0.60 },
+      { id: 'g4', name: 'CHUPETA', category: 'CHUCHERÍAS', price: 0.20 },
+      { id: 'g5', name: 'DE TODITO', category: 'CHUCHERÍAS', price: 1.30 },
+      { id: 'g6', name: 'DORITOS', category: 'CHUCHERÍAS', price: 1.30 },
+      { id: 'g7', name: 'FLIPS', category: 'CHUCHERÍAS', price: 0.85 },
+      { id: 'g8', name: 'FRUTY AROS', category: 'CHUCHERÍAS', price: 0.60 },
+      { id: 'g9', name: 'GALLETA FESTIVAL', category: 'CHUCHERÍAS', price: 0.45 },
+      { id: 'g10', name: 'GALLETA MARÍA PAQ', category: 'CHUCHERÍAS', price: 1.30 },
+      { id: 'g11', name: 'GALLETA MARÍA UNIDAD', category: 'CHUCHERÍAS', price: 0.14 },
+      { id: 'g12', name: 'GALLETA MUU', category: 'CHUCHERÍAS', price: 0.14 },
+      { id: 'g13', name: 'GALLETA RELLENA', category: 'CHUCHERÍAS', price: 0.85 },
+      { id: 'g14', name: 'LISITAZ', category: 'CHUCHERÍAS', price: 0.25 },
+      { id: 'g15', name: 'MAXCOCO', category: 'CHUCHERÍAS', price: 0.70 },
+      { id: 'g16', name: 'NUCITA CRUNCH', category: 'CHUCHERÍAS', price: 0.95 },
+      { id: 'g17', name: 'PEPITO', category: 'CHUCHERÍAS', price: 0.90 },
+      { id: 'g18', name: 'PLATANITO', category: 'CHUCHERÍAS', price: 0.60 },
+      { id: 'g19', name: 'RAQUETI', category: 'CHUCHERÍAS', price: 0.70 },
+      { id: 'g20', name: 'REVOLCONES', category: 'CHUCHERÍAS', price: 0.09 },
+      { id: 'g21', name: 'SALTITACOS', category: 'CHUCHERÍAS', price: 0.65 },
+      { id: 'g22', name: 'TOZIMIX', category: 'CHUCHERÍAS', price: 0.35 },
+      { id: 'g23', name: 'TRADICIONALES', category: 'CHUCHERÍAS', price: 0.40 },
+      { id: 'g24', name: 'TRULULU', category: 'CHUCHERÍAS', price: 0.10 },
+
+      // FÁRMACOS
+      { id: 'f1', name: 'IBUPROFENO', category: 'FÁRMACOS', price: 0.20 },
+      { id: 'f2', name: 'AMOXICILINA', category: 'FÁRMACOS', price: 0.28 },
+      { id: 'f3', name: 'VITAMINA C', category: 'FÁRMACOS', price: 3.00 },
+      { id: 'f4', name: 'NOXPIRIN', category: 'FÁRMACOS', price: 0.75 },
+      { id: 'f5', name: 'CETIRIZINA', category: 'FÁRMACOS', price: 0.15 },
+      { id: 'f6', name: 'CIPROFLOXACINA', category: 'FÁRMACOS', price: 0.26 },
+      { id: 'f7', name: 'DICLOFENAC', category: 'FÁRMACOS', price: 0.15 },
+      { id: 'f8', name: 'METRONIDAZOL', category: 'FÁRMACOS', price: 0.24 },
+      { id: 'f9', name: 'OMEPRAZOL', category: 'FÁRMACOS', price: 0.18 },
+      { id: 'f10', name: 'ACETAMINOFÉN', category: 'FÁRMACOS', price: 0.15 }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO DE LA APLICACIÓN & PERSISTENCIA
+    // =========================================================================
+    let products = JSON.parse(localStorage.getItem('vt_products')) || [...DEFAULT_PRODUCTS];
+    let cart = [];
+    let activeCategory = 'TODOS';
+    let bcvRate = parseFloat(localStorage.getItem('vt_bcv_rate')) || 936.96;
+
+    // Calculator state
+    let calcCurrent = '0';
+    let calcPrev = null;
+    let calcOperator = null;
+    let calcResetNext = false;
+    let calcCurrency = 'USD';
+
+    // Image & OCR state
+    let savedPhotos = []; // { id, name, dataUrl, date }
+    let currentViewerIndex = 0;
+    let viewerZoom = 1;
+    let scannedCandidates = [];
+
+    // =========================================================================
+    // 3. TASA BCV DIARIA AUTOMÁTICA
+    // =========================================================================
+    async function fetchBCVRate(manualTrigger = false) {
+      const icon = document.getElementById('refresh-icon');
+      const dot = document.getElementById('bcv-dot');
+      icon.classList.add('animate-spin');
+
+      try {
+        // Endpoint público gratuito y confiable para tasa oficial BCV Venezuela
+        const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
+        if (!res.ok) throw new Error('Error API');
+        const data = await res.json();
+        if (data && data.promedio) {
+          bcvRate = parseFloat(data.promedio);
+          document.getElementById('bcv-input').value = bcvRate.toFixed(2);
+          localStorage.setItem('vt_bcv_rate', bcvRate.toString());
+          const today = new Date().toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' });
+          localStorage.setItem('vt_bcv_date', today);
+          document.getElementById('bcv-date').textContent = `(${today})`;
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+          recalculateAll();
+          if (manualTrigger) showToast(`Tasa BCV actualizada: Bs. ${bcvRate.toFixed(2)}`);
+        }
+      } catch (err) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        const savedDate = localStorage.getItem('vt_bcv_date');
+        if (savedDate) document.getElementById('bcv-date').textContent = `(${savedDate})`;
+        if (manualTrigger) showToast('Sin conexión a API BCV. Usando tasa guardada.');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    document.getElementById('bcv-input').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (!isNaN(val) && val > 0) {
+        bcvRate = val;
+        localStorage.setItem('vt_bcv_rate', bcvRate.toString());
+        recalculateAll();
+      }
+    });
+
+    // =========================================================================
+    // 4. REDONDEO COMERCIAL DE TIENDA (A LA DECENA SUPERIOR COMO EN TU EXCEL)
+    // =========================================================================
+    function roundCommercialVES(amount) {
+      if (amount <= 0) return 0;
+      return Math.ceil(amount / 10) * 10;
+    }
+
+    function formatVES(num, decimals = 2) {
+      return num.toLocaleString('es-VE', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE CATEGORÍAS Y CATÁLOGO
+    // =========================================================================
+    function getCategories() {
+      const cats = new Set(products.map(p => p.category));
+      return ['TODOS', ...Array.from(cats)];
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('category-tabs');
+      const cats = getCategories();
+      container.innerHTML = cats.map(cat => {
+        const active = cat === activeCategory;
+        return `
+          <button
+            onclick="activeCategory='${cat}'; renderCategories(); renderCatalog();"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+              active
+                ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
+                : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalog-grid');
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      document.getElementById('clear-search').classList.toggle('hidden', !query);
+
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === 'TODOS' || p.category === activeCategory;
+        const matchQuery = !query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-10 text-slate-500 text-sm">
+            No se encontraron productos con "${query}".
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const inCart = cart.find(item => item.id === p.id);
+        const qtyBadge = inCart
+          ? `<span class="absolute top-2 right-2 bg-emerald-500 text-slate-950 font-mono-num text-xs font-extrabold px-2 py-0.5 rounded-full shadow">${inCart.qty}</span>`
+          : '';
+        const vesRound = roundCommercialVES(p.price * bcvRate);
+
+        return `
+          <button
+            onclick="addToCart('${p.id}')"
+            class="calc-btn relative text-left p-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800/95 border ${
+              inCart ? 'border-emerald-500/70 bg-emerald-950/20' : 'border-slate-800'
+            } transition flex flex-col justify-between gap-2 shadow-sm"
+          >
+            ${qtyBadge}
+            <div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 block">${p.category}</span>
+              <h3 class="text-xs sm:text-sm font-bold text-slate-100 leading-snug mt-0.5 line-clamp-2">${p.name}</h3>
+            </div>
+            <div class="pt-1 border-t border-slate-800/80 flex items-baseline justify-between">
+              <span class="font-mono-num text-sm sm:text-base font-extrabold text-emerald-400">$${p.price.toFixed(2)}</span>
+              <span class="font-mono-num text-[11px] text-slate-400">Bs.${formatVES(vesRound, 0)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. CARRITO / CUENTA ACTUAL
+    // =========================================================================
+    function addToCart(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(i => i.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...prod, qty: 1 });
+      }
+      recalculateAll();
+    }
+
+    function updateQty(productId, delta) {
+      const idx = cart.findIndex(i => i.id === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      recalculateAll();
+    }
+
+    function clearCart() {
+      if (cart.length === 0) return;
+      cart = [];
+      recalculateAll();
+      showToast('Cuenta limpiada');
+    }
+
+    function recalculateAll() {
+      const totalUSD = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const totalVESExact = totalUSD * bcvRate;
+      const totalVESRound = roundCommercialVES(totalVESExact);
+      const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+
+      document.getElementById('total-usd').textContent = `$${totalUSD.toFixed(2)}`;
+      document.getElementById('total-ves-exact').textContent = `Bs. ${formatVES(totalVESExact, 2)}`;
+      document.getElementById('total-ves-round').textContent = `Bs. ${formatVES(totalVESRound, 0)}`;
+      document.getElementById('items-count-badge').textContent = `${totalItems} ${totalItems === 1 ? 'artículo' : 'artículos'}`;
+
+      renderTicket();
+      renderCatalog();
+      updateCalcConversion();
+    }
+
+    function renderTicket() {
+      const container = document.getElementById('ticket-list');
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 py-8">
+            <span class="text-2xl mb-1">🛒</span>
+            <p class="text-xs">Toca cualquier producto de la lista para sumarlo a la cuenta</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => {
+        const subUSD = item.price * item.qty;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-800/90 rounded-xl p-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">${item.name}</div>
+              <div class="text-[11px] text-slate-400 font-mono-num">
+                ${item.qty} × $${item.price.toFixed(2)} = <span class="text-emerald-400 font-bold">$${subUSD.toFixed(2)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="updateQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-500/30 text-white font-bold text-sm">−</button>
+              <span class="font-mono-num text-xs font-bold w-5 text-center">${item.qty}</span>
+              <button onclick="updateQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-500/30 text-white font-bold text-sm">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyTicketWhatsApp() {
+      if (cart.length === 0) {
+        showToast('La cuenta está vacía');
+        return;
+      }
+      const totalUSD = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const totalVESRound = roundCommercialVES(totalUSD * bcvRate);
+
+      let text = `*VARIEDADES TERESITA*
+`;
+      cart.forEach(item => {
+        text += `• ${item.qty}x ${item.name}: $${(item.price * item.qty).toFixed(2)}
+`;
+      });
+      text += `
+*Total USD:* $${totalUSD.toFixed(2)}`;
+      text += `
+*Total Bs:* Bs. ${formatVES(totalVESRound, 0)} (Tasa: ${bcvRate.toFixed(2)})`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('¡Cuenta copiada para pegar en WhatsApp!');
+      });
+    }
+
+    // =========================================================================
+    // 7. TECLADO DE CALCULADORA INTEGRADA
+    // =========================================================================
+    function switchRightTab(tab) {
+      const isTicket = tab === 'ticket';
+      document.getElementById('panel-ticket').classList.toggle('hidden', !isTicket);
+      document.getElementById('panel-keypad').classList.toggle('hidden', isTicket);
+      document.getElementById('panel-keypad').classList.toggle('flex', !isTicket);
+
+      document.getElementById('tab-ticket-btn').className = isTicket
+        ? 'py-2 rounded-lg text-xs font-bold bg-slate-800 text-white shadow transition'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('tab-keypad-btn').className = !isTicket
+        ? 'py-2 rounded-lg text-xs font-bold bg-slate-800 text-white shadow transition'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+    }
+
+    function setCalcCurrency(curr) {
+      calcCurrency = curr;
+      document.getElementById('calc-curr-usd').className = curr === 'USD'
+        ? 'px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]'
+        : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]';
+      document.getElementById('calc-curr-ves').className = curr === 'VES'
+        ? 'px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]'
+        : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]';
+      updateCalcConversion();
+    }
+
+    function updateCalcScreen() {
+      document.getElementById('calc-display').textContent = calcCurrent;
+      document.getElementById('calc-expression').textContent =
+        calcPrev !== null && calcOperator ? `${calcPrev} ${calcOperator}` : 'Listo';
+      updateCalcConversion();
+    }
+
+    function updateCalcConversion() {
+      const val = parseFloat(calcCurrent) || 0;
+      const convEl = document.getElementById('calc-converted');
+      if (calcCurrency === 'USD') {
+        convEl.textContent = `= Bs. ${formatVES(val * bcvRate, 2)} (Red: Bs. ${formatVES(roundCommercialVES(val * bcvRate), 0)})`;
+      } else {
+        convEl.textContent = `= $${(val / bcvRate).toFixed(2)} USD`;
+      }
+    }
+
+    function calcDigit(d) {
+      if (calcResetNext) {
+        calcCurrent = d === '.' ? '0.' : d;
+        calcResetNext = false;
+      } else {
+        if (d === '.' && calcCurrent.includes('.')) return;
+        calcCurrent = calcCurrent === '0' && d !== '.' ? d : calcCurrent + d;
+      }
+      updateCalcScreen();
+    }
+
+    function calcClear() {
+      calcCurrent = '0';
+      calcPrev = null;
+      calcOperator = null;
+      calcResetNext = false;
+      updateCalcScreen();
+    }
+
+    function calcBackspace() {
+      calcCurrent = calcCurrent.length > 1 ? calcCurrent.slice(0, -1) : '0';
+      updateCalcScreen();
+    }
+
+    function calcOp(op) {
+      if (calcOperator && !calcResetNext) calcEquals();
+      calcPrev = parseFloat(calcCurrent);
+      calcOperator = op;
+      calcResetNext = true;
+      updateCalcScreen();
+    }
+
+    function calcEquals() {
+      if (calcPrev === null || !calcOperator) return;
+      const curr = parseFloat(calcCurrent);
+      let res = 0;
+      if (calcOperator === '+') res = calcPrev + curr;
+      if (calcOperator === '-') res = calcPrev - curr;
+      if (calcOperator === '*') res = calcPrev * curr;
+      if (calcOperator === '/') res = curr !== 0 ? calcPrev / curr : 0;
+
+      calcCurrent = parseFloat(res.toFixed(4)).toString();
+      calcPrev = null;
+      calcOperator = null;
+      calcResetNext = true;
+      updateCalcScreen();
+    }
+
+    function addCalcAmountToTicket() {
+      const rawVal = parseFloat(calcCurrent);
+      if (isNaN(rawVal) || rawVal <= 0) {
+        showToast('Ingresa un monto mayor a 0');
+        return;
+      }
+      const usdAmount = calcCurrency === 'USD' ? rawVal : parseFloat((rawVal / bcvRate).toFixed(2));
+      const customId = 'custom_' + Date.now();
+      cart.push({
+        id: customId,
+        name: calcCurrency === 'USD' ? `Monto Libre ($${usdAmount.toFixed(2)})` : `Monto Libre (Bs.${rawVal})`,
+        category: 'OTROS',
+        price: usdAmount,
+        qty: 1
+      });
+      calcClear();
+      recalculateAll();
+      switchRightTab('ticket');
+      showToast(`Sumado $${usdAmount.toFixed(2)} a la cuenta`);
+    }
+
+    // =========================================================================
+    // 8. CALCULADORA DE VUELTO
+    // =========================================================================
+    function openChangeModal() {
+      const totalUSD = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const totalVES = roundCommercialVES(totalUSD * bcvRate);
+      document.getElementById('change-total-usd').textContent = `$${totalUSD.toFixed(2)}`;
+      document.getElementById('change-total-ves').textContent = `Bs. ${formatVES(totalVES, 0)}`;
+      document.getElementById('paid-usd-input').value = '';
+      document.getElementById('paid-ves-input').value = '';
+      computeChange();
+      document.getElementById('change-modal').classList.remove('hidden');
+    }
+
+    function setPaidUSD(amount) {
+      document.getElementById('paid-usd-input').value = amount;
+      computeChange();
+    }
+
+    function computeChange() {
+      const totalUSD = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const paidUSD = parseFloat(document.getElementById('paid-usd-input').value) || 0;
+      const paidVES = parseFloat(document.getElementById('paid-ves-input').value) || 0;
+
+      const totalPaidInUSD = paidUSD + (paidVES / bcvRate);
+      const diffUSD = totalPaidInUSD - totalUSD;
+
+      const resUsdEl = document.getElementById('change-result-usd');
+      const resVesEl = document.getElementById('change-result-ves');
+
+      if (diffUSD < -0.009) {
+        const faltaUSD = Math.abs(diffUSD);
+        resUsdEl.textContent = `Falta $${faltaUSD.toFixed(2)}`;
+        resUsdEl.className = 'font-mono-num text-xl font-extrabold text-rose-400 mt-1';
+        resVesEl.textContent = `o Bs. ${formatVES(roundCommercialVES(faltaUSD * bcvRate), 0)}`;
+      } else {
+        const vueltoUSD = Math.max(0, diffUSD);
+        resUsdEl.textContent = `$${vueltoUSD.toFixed(2)}`;
+        resUsdEl.className = 'font-mono-num text-2xl font-extrabold text-white mt-1';
+        resVesEl.textContent = `o Bs. ${formatVES(roundCommercialVES(vueltoUSD * bcvRate), 0)}`;
+      }
+    }
+
+    // =========================================================================
+    // 9. GESTOR DE IMÁGENES (IndexedDB PERSISTENTE + VISOR CON ZOOM + ESCÁNER OCR)
+    // =========================================================================
+    const DB_NAME = 'VariedadesTeresitaDB';
+    const STORE_NAME = 'price_images';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadSavedPhotosFromDB() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          savedPhotos = req.result || [];
+          updatePhotoUIState();
+        };
+      } catch (e) {
+        console.warn('IndexedDB no disponible:', e);
+      }
+    }
+
+    async function savePhotoToDB(photoObj) {
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(photoObj);
+    }
+
+    async function deletePhotoFromDB(id) {
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+    }
+
+    function updatePhotoUIState() {
+      const count = savedPhotos.length;
+      const shortcutBtn = document.getElementById('view-saved-photo-btn');
+      document.getElementById('saved-photos-count').textContent = count;
+      document.getElementById('modal-photo-count').textContent = count;
+
+      if (count > 0) {
+        shortcutBtn.classList.remove('hidden');
+        shortcutBtn.classList.add('flex');
+      } else {
+        shortcutBtn.classList.add('hidden');
+        shortcutBtn.classList.remove('flex');
+      }
+
+      const hasBackup = !!localStorage.getItem('vt_products_backup');
+      document.getElementById('restore-backup-btn').classList.toggle('hidden', !hasBackup);
+
+      renderUploadedThumbnails();
+    }
+
+    function openImageModal(subtab = 'upload') {
+      document.getElementById('image-modal').classList.remove('hidden');
+      switchImageSubtab(subtab);
+    }
+
+    function closeImageModal() {
+      document.getElementById('image-modal').classList.add('hidden');
+    }
+
+    function switchImageSubtab(subtab) {
+      const isUpload = subtab === 'upload';
+      document.getElementById('img-panel-upload').classList.toggle('hidden', !isUpload);
+      document.getElementById('img-panel-viewer').classList.toggle('hidden', isUpload);
+
+      document.getElementById('img-tab-upload').className = isUpload
+        ? 'px-3 py-2 text-xs font-bold border-b-2 border-amber-400 text-amber-300'
+        : 'px-3 py-2 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white';
+      document.getElementById('img-tab-viewer').className = !isUpload
+        ? 'px-3 py-2 text-xs font-bold border-b-2 border-amber-400 text-amber-300'
+        : 'px-3 py-2 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-white';
+
+      if (!isUpload) renderPhotoViewer();
+    }
+
+    function handleImageUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const photoObj = {
+            id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: file.name,
+            dataUrl: e.target.result,
+            date: new Date().toLocaleString('es-VE')
+          };
+          savedPhotos.push(photoObj);
+          await savePhotoToDB(photoObj);
+          updatePhotoUIState();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      showToast(`${files.length} imagen(es) guardada(s) en la app`);
+    }
+
+    function renderUploadedThumbnails() {
+      const area = document.getElementById('uploaded-preview-area');
+      const container = document.getElementById('preview-thumbnails');
+
+      if (savedPhotos.length === 0) {
+        area.classList.add('hidden');
+        return;
+      }
+
+      area.classList.remove('hidden');
+      container.innerHTML = savedPhotos.map((p, idx) => `
+        <div class="relative group bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
+          <img src="${p.dataUrl}" alt="${p.name}" class="w-full h-32 object-cover cursor-pointer" onclick="currentViewerIndex=${idx}; switchImageSubtab('viewer');" />
+          <div class="p-2 flex items-center justify-between text-[11px] text-slate-300">
+            <span class="truncate max-w-[120px]">Hoja #${idx + 1}</span>
+            <button onclick="removeSavedPhoto('${p.id}')" class="text-rose-400 hover:text-rose-300 font-bold">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function removeSavedPhoto(id) {
+      savedPhotos = savedPhotos.filter(p => p.id !== id);
+      await deletePhotoFromDB(id);
+      if (currentViewerIndex >= savedPhotos.length) currentViewerIndex = Math.max(0, savedPhotos.length - 1);
+      updatePhotoUIState();
+      renderPhotoViewer();
+    }
+
+    function renderPhotoViewer() {
+      const selector = document.getElementById('viewer-selector-btns');
+      const imgEl = document.getElementById('viewer-main-img');
+
+      if (savedPhotos.length === 0) {
+        selector.innerHTML = '<span class="text-xs text-slate-400">No hay imágenes guardadas todavía.</span>';
+        imgEl.src = '';
+        return;
+      }
+
+      selector.innerHTML = savedPhotos.map((p, idx) => `
+        <button
+          onclick="currentViewerIndex=${idx}; renderPhotoViewer();"
+          class="px-3 py-1 rounded-lg text-xs font-bold ${
+            idx === currentViewerIndex ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
+          }"
+        >
+          Lista #${idx + 1}
+        </button>
+      `).join('');
+
+      imgEl.src = savedPhotos[currentViewerIndex].dataUrl;
+      resetZoom();
+    }
+
+    function adjustZoom(delta) {
+      viewerZoom = Math.min(3.5, Math.max(0.5, viewerZoom + delta));
+      document.getElementById('viewer-main-img').style.transform = `scale(${viewerZoom})`;
+      document.getElementById('zoom-level-label').textContent = `${Math.round(viewerZoom * 100)}%`;
+    }
+
+    function resetZoom() {
+      viewerZoom = 1;
+      document.getElementById('viewer-main-img').style.transform = 'scale(1)';
+      document.getElementById('zoom-level-label').textContent = '100%';
+    }
+
+    function deleteCurrentViewerPhoto() {
+      if (savedPhotos[currentViewerIndex]) {
+        removeSavedPhoto(savedPhotos[currentViewerIndex].id);
+      }
+    }
+
+    // Escaneo OCR en el navegador con Tesseract.js
+    async function scanUploadedImagesWithOCR() {
+      if (savedPhotos.length === 0) return;
+
+      const progBox = document.getElementById('ocr-progress-box');
+      const statusText = document.getElementById('ocr-status-text');
+      const percentEl = document.getElementById('ocr-percent');
+      const barEl = document.getElementById('ocr-bar');
+      const resultsBox = document.getElementById('ocr-results-box');
+
+      progBox.classList.remove('hidden');
+      resultsBox.classList.add('hidden');
+
+      let fullText = '';
+
+      try {
+        for (let i = 0; i < savedPhotos.length; i++) {
+          statusText.textContent = `Leyendo imagen ${i + 1} de ${savedPhotos.length}...`;
+          const res = await Tesseract.recognize(savedPhotos[i].dataUrl, 'spa', {
+            logger: m => {
+              if (m.status === 'recognizing text') {
+                const pct = Math.round(((i + m.progress) / savedPhotos.length) * 100);
+                percentEl.textContent = `${pct}%`;
+                barEl.style.width = `${pct}%`;
+              }
+            }
+          });
+          fullText += '
+' + res.data.text;
+        }
+
+        parseOCRTextToCandidates(fullText);
+      } catch (err) {
+        showToast('No se pudo leer la imagen. Puedes verla en el visor.');
+      } finally {
+        progBox.classList.add('hidden');
+      }
+    }
+
+    function normalizeStr(str) {
+      return str
+        .toUpperCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^A-Z0-9\s]/g, '')
+        .trim();
+    }
+
+    function parseOCRTextToCandidates(rawText) {
+      const lines = rawText.split('
+').map(l => l.trim()).filter(Boolean);
+      scannedCandidates = [];
+
+      // Intentar detectar Tasa BCV en la imagen
+      const bcvMatch = rawText.match(/TASA\s*BCV[^\d]*(\d{2,4}[.,]\d{1,2})/i);
+      const bcvPill = document.getElementById('detected-bcv-pill');
+      if (bcvMatch) {
+        const detectedRate = parseFloat(bcvMatch[1].replace(',', '.'));
+        if (!isNaN(detectedRate) && detectedRate > 10) {
+          document.getElementById('detected-bcv-val').value = detectedRate.toFixed(2);
+          bcvPill.classList.remove('hidden');
+          bcvPill.classList.add('flex');
+        }
+      } else {
+        bcvPill.classList.add('hidden');
+      }
+
+      // Cruzar líneas leídas con el catálogo existente
+      products.forEach(prod => {
+        const normProd = normalizeStr(prod.name);
+        const words = normProd.split(' ').filter(w => w.length >= 3);
+        if (words.length === 0) return;
+
+        for (const line of lines) {
+          const normLine = normalizeStr(line);
+          const matchedAll = words.every(w => normLine.includes(w));
+          if (matchedAll) {
+            // Buscar el primer precio decimal razonable en USD en esa línea (ej: 0.40, 1.30, 8.50)
+            const nums = line.match(/\d+[.,]\d{1,2}/g);
+            if (nums && nums.length > 0) {
+              const candidatePrice = parseFloat(nums[0].replace(',', '.'));
+              if (!isNaN(candidatePrice) && candidatePrice > 0 && candidatePrice < 100) {
+                scannedCandidates.push({
+                  id: prod.id,
+                  name: prod.name,
+                  oldPrice: prod.price,
+                  newPrice: candidatePrice,
+                  checked: Math.abs(candidatePrice - prod.price) > 0.001
+                });
+                break;
+              }
+            }
+          }
+        }
+      });
+
+      const tbody = document.getElementById('ocr-diff-tbody');
+      if (scannedCandidates.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="p-4 text-center text-slate-400">
+              No se detectaron diferencias claras automáticamente. Puedes consultar la foto ampliada en la pestaña <b>"2. Visor de Listas Guardadas"</b>.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = scannedCandidates.map((item, idx) => {
+          const changed = Math.abs(item.newPrice - item.oldPrice) > 0.001;
+          return `
+            <tr class="${changed ? 'bg-amber-500/10' : ''}">
+              <td class="p-2">
+                <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="scannedCandidates[${idx}].checked = this.checked" class="rounded accent-emerald-500" />
+              </td>
+              <td class="p-2 font-semibold text-white">${item.name}</td>
+              <td class="p-2 font-mono-num text-slate-400">$${item.oldPrice.toFixed(2)}</td>
+              <td class="p-2">
+                <input
+                  type="number"
+                  step="0.01"
+                  value="${item.newPrice.toFixed(2)}"
+                  onchange="scannedCandidates[${idx}].newPrice = parseFloat(this.value) || item.oldPrice"
+                  class="font-mono-num w-20 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-emerald-400 font-bold"
+                />
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('ocr-results-box').classList.remove('hidden');
+    }
+
+    function applyScannedPrices() {
+      // Guardar respaldo de seguridad antes de aplicar cambios
+      localStorage.setItem('vt_products_backup', JSON.stringify(products));
+
+      let updatedCount = 0;
+      scannedCandidates.forEach(cand => {
+        if (cand.checked && cand.newPrice > 0) {
+          const p = products.find(item => item.id === cand.id);
+          if (p) {
+            p.price = cand.newPrice;
+            updatedCount++;
+          }
+        }
+      });
+
+      // Aplicar Tasa BCV si fue detectada y es válida
+      const bcvPill = document.getElementById('detected-bcv-pill');
+      if (!bcvPill.classList.contains('hidden')) {
+        const newRate = parseFloat(document.getElementById('detected-bcv-val').value);
+        if (!isNaN(newRate) && newRate > 10) {
+          bcvRate = newRate;
+          document.getElementById('bcv-input').value = bcvRate.toFixed(2);
+          localStorage.setItem('vt_bcv_rate', bcvRate.toString());
+        }
+      }
+
+      localStorage.setItem('vt_products', JSON.stringify(products));
+      updatePhotoUIState();
+      recalculateAll();
+      document.getElementById('ocr-results-box').classList.add('hidden');
+      closeImageModal();
+      showToast(`¡Listo! Se actualizaron ${updatedCount} precios.`);
+    }
+
+    function restorePriceBackup() {
+      const backup = localStorage.getItem('vt_products_backup');
+      if (!backup) return;
+      products = JSON.parse(backup);
+      localStorage.setItem('vt_products', JSON.stringify(products));
+      recalculateAll();
+      showToast('Precios anteriores restaurados correctamente');
+    }
+
+    // =========================================================================
+    // 10. GESTIÓN MANUAL DE PRODUCTOS
+    // =========================================================================
+    function openProductsModal() {
+      document.getElementById('products-modal').classList.remove('hidden');
+      renderManageList();
+    }
+
+    function closeProductsModal() {
+      document.getElementById('products-modal').classList.add('hidden');
+    }
+
+    function renderManageList() {
+      const q = document.getElementById('manage-search').value.trim().toLowerCase();
+      const list = products.filter(p => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      const container = document.getElementById('manage-products-list');
+
+      container.innerHTML = list.map(p => `
+        <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-white truncate">${p.name}</div>
+            <div class="text-[10px] text-slate-400">${p.category}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-emerald-400 font-bold">$</span>
+            <input
+              type="number"
+              step="0.01"
+              value="${p.price.toFixed(2)}"
+              onchange="editProductPrice('${p.id}', this.value)"
+              class="font-mono-num w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white font-bold"
+            />
+            <button onclick="deleteProduct('${p.id}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-xs">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editProductPrice(id, val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      localStorage.setItem('vt_products_backup', JSON.stringify(products));
+      const p = products.find(item => item.id === id);
+      if (p) {
+        p.price = num;
+        localStorage.setItem('vt_products', JSON.stringify(products));
+        recalculateAll();
+        updatePhotoUIState();
+      }
+    }
+
+    function addNewProduct() {
+      const name = document.getElementById('new-prod-name').value.trim().toUpperCase();
+      const cat = document.getElementById('new-prod-cat').value;
+      const price = parseFloat(document.getElementById('new-prod-price').value);
+
+      if (!name || isNaN(price) || price <= 0) {
+        showToast('Completa el nombre y un precio válido');
+        return;
+      }
+
+      products.unshift({
+        id: 'custom_' + Date.now(),
+        name,
+        category: cat,
+        price
+      });
+
+      localStorage.setItem('vt_products', JSON.stringify(products));
+      document.getElementById('new-prod-name').value = '';
+      document.getElementById('new-prod-price').value = '';
+      renderCategories();
+      renderManageList();
+      recalculateAll();
+      showToast(`Producto "${name}" agregado`);
+    }
+
+    function deleteProduct(id) {
+      localStorage.setItem('vt_products_backup', JSON.stringify(products));
+      products = products.filter(p => p.id !== id);
+      localStorage.setItem('vt_products', JSON.stringify(products));
+      renderManageList();
+      recalculateAll();
+      updatePhotoUIState();
+    }
+
+    function resetDefaultCatalog() {
+      localStorage.setItem('vt_products_backup', JSON.stringify(products));
+      products = [...DEFAULT_PRODUCTS];
+      localStorage.setItem('vt_products', JSON.stringify(products));
+      renderCategories();
+      renderManageList();
+      recalculateAll();
+      showToast('Catálogo restaurado a los precios iniciales');
+    }
+
+    // =========================================================================
+    // 11. UTILIDADES & INICIALIZACIÓN
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    // Inicializar al cargar
+    document.getElementById('bcv-input').value = bcvRate.toFixed(2);
+    renderCategories();
+    recalculateAll();
+    loadSavedPhotosFromDB();
+    fetchBCVRate(false);
+  </script>
+</body>
+</html>
