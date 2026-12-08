@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calculadora POS - Variedades Teresita</title>
+  <style>
+    :root, [data-theme="emerald"] {
+      --bg: #090d16;
+      --card: #0f172a;
+      --elevated: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-text: #ffffff;
+      --secondary: #14b8a6;
+      --accent: #f59e0b;
+      --danger: #f43f5e;
+    }
+
+    [data-theme="ocean"] {
+      --bg: #070f1e;
+      --card: #0c1931;
+      --elevated: #172a4e;
+      --border: #2a477a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-text: #041322;
+      --secondary: #3b82f6;
+      --accent: #fbbf24;
+      --danger: #f43f5e;
+    }
+
+    [data-theme="purple"] {
+      --bg: #0f0a1c;
+      --card: #1a122e;
+      --elevated: #2b1e4a;
+      --border: #4c3680;
+      --text: #faf5ff;
+      --muted: #c0b2db;
+      --primary: #a855f7;
+      --primary-text: #ffffff;
+      --secondary: #ec4899;
+      --accent: #facc15;
+      --danger: #fb7185;
+    }
+
+    [data-theme="sunset"] {
+      --bg: #180c0a;
+      --card: #261411;
+      --elevated: #40221d;
+      --border: #663830;
+      --text: #fff7ed;
+      --muted: #d6b4a5;
+      --primary: #f97316;
+      --primary-text: #ffffff;
+      --secondary: #f43f5e;
+      --accent: #facc15;
+      --danger: #fb7185;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --elevated: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #059669;
+      --primary-text: #ffffff;
+      --secondary: #0d9488;
+      --accent: #d97706;
+      --danger: #e11d48;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .bcv-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    .bcv-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bcv-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .bcv-input-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .bcv-input-row span {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    #bcv-input {
+      width: 90px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 1px 4px;
+    }
+
+    #bcv-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-icon {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    .theme-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      transition: transform 0.15s;
+    }
+
+    .theme-dot.active {
+      border-color: #fff;
+      transform: scale(1.2);
+      box-shadow: 0 0 0 1px #000;
+    }
+
+    .btn-accent {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-elevated {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    @media (min-width: 960px) {
+      main {
+        grid-template-columns: 7fr 5fr;
+      }
+    }
+
+    /* LEFT: CATALOG */
+    .catalog-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    #search-input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 34px 10px 12px;
+      font-size: 14px;
+    }
+
+    #search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    #clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 13px;
+      display: none;
+    }
+
+    .btn-photo-view {
+      background: rgba(20, 184, 166, 0.16);
+      border: 1px solid var(--secondary);
+      color: var(--secondary);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .categories-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .cat-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .cat-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 64vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    @media (min-width: 600px) {
+      .products-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .prod-card {
+      position: relative;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 86px;
+    }
+
+    .prod-card.in-cart {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .qty-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .prod-cat {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .prod-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .prod-prices {
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .price-usd {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .price-ves {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* RIGHT: POS SCREEN & CALCULATOR */
+    .pos-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .display-screen {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .screen-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-count {
+      background: var(--elevated);
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .total-usd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0 10px 0;
+    }
+
+    .total-usd-row span:first-child {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    #total-usd {
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    .ves-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ves-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px;
+    }
+
+    .ves-box.highlight {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .ves-box-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .ves-box.highlight .ves-box-label {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .ves-box-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .ves-box.highlight .ves-box-val {
+      color: var(--primary);
+    }
+
+    .pos-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pos-act-btn {
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--elevated);
+    }
+
+    .pos-act-btn.danger {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    /* TABS TICKET / KEYPAD */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .mode-tab {
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .ticket-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 230px;
+      max-height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ticket-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    /* KEYPAD */
+    .keypad-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .calc-screen {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: right;
+    }
+
+    .calc-screen-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .curr-pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--elevated);
+      color: var(--muted);
+    }
+
+    .curr-pill.active {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    #calc-display {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    #calc-converted {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .keys-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .key-btn {
+      padding: 13px 6px;
+      border-radius: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .key-btn.op {
+      background: var(--elevated);
+      color: var(--primary);
+    }
+
+    .key-btn.eq {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .key-btn.add-ticket {
+      grid-column: span 2;
+      background: var(--accent);
+      color: #090d16;
+      border-color: var(--accent);
+      font-size: 12px;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      background: var(--bg);
+    }
+
+    .file-btn-label {
+      display: inline-block;
+      margin-top: 10px;
+      background: var(--accent);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .thumbs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .thumb-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .thumb-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+
+    .thumb-footer {
+      padding: 6px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+
+    .viewer-container {
+      width: 100%;
+      height: 55vh;
+      overflow: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .form-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">VT</div>
+        <div>
+          <h1>Variedades Teresita</h1>
+          <p>Calculadora POS &amp; Precios al Día</p>
+        </div>
+      </div>
+
+      <!-- BCV RATE -->
+      <div class="bcv-box">
+        <div>
+          <div class="bcv-label">
+            <span id="bcv-dot" class="bcv-dot"></span>
+            <span>Tasa BCV</span>
+            <span id="bcv-date"></span>
+          </div>
+          <div class="bcv-input-row">
+            <span>Bs.</span>
+            <input id="bcv-input" class="mono" type="number" step="0.01" value="936.96" />
+          </div>
+        </div>
+        <button type="button" class="btn-icon" onclick="fetchBCVRate(true)" title="Actualizar tasa BCV">↻</button>
+      </div>
+
+      <!-- ACTIONS & THEMES -->
+      <div class="top-actions">
+        <div class="theme-picker" title="Cambiar color de la web">
+          <button type="button" class="theme-dot active" data-theme-dot="emerald" style="background:#10b981" onclick="setTheme('emerald')"></button>
+          <button type="button" class="theme-dot" data-theme-dot="ocean" style="background:#38bdf8" onclick="setTheme('ocean')"></button>
+          <button type="button" class="theme-dot" data-theme-dot="purple" style="background:#a855f7" onclick="setTheme('purple')"></button>
+          <button type="button" class="theme-dot" data-theme-dot="sunset" style="background:#f97316" onclick="setTheme('sunset')"></button>
+          <button type="button" class="theme-dot" data-theme-dot="light" style="background:#f8fafc; border:1px solid #94a3b8" onclick="setTheme('light')"></button>
+        </div>
+
+        <button type="button" class="btn-accent" onclick="openImageModal('upload')">📸 Subir Lista / Foto</button>
+        <button type="button" class="btn-elevated" onclick="openProductsModal()">+ Productos</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <!-- LEFT: CATALOG -->
+    <section class="catalog-col">
+      <div class="search-row">
+        <div class="search-wrap">
+          <input id="search-input" type="text" placeholder="Buscar producto (pañal, huevo, harina, galleta)..." oninput="renderCatalog()" />
+          <button type="button" id="clear-search" onclick="document.getElementById('search-input').value=''; renderCatalog();">✕</button>
+        </div>
+        <button type="button" id="view-saved-photo-btn" class="btn-photo-view" onclick="openImageModal('viewer')">
+          👁️ Ver Foto (<span id="saved-photos-count">0</span>)
+        </button>
+      </div>
+
+      <div id="category-tabs" class="categories-bar"></div>
+      <div id="catalog-grid" class="products-grid"></div>
+    </section>
+
+    <!-- RIGHT: CALCULATOR & TICKET -->
+    <section class="pos-col">
+      <div class="display-screen">
+        <div class="screen-top">
+          <span>Total a Cobrar</span>
+          <span id="items-count-badge" class="badge-count mono">0 artículos</span>
+        </div>
+
+        <div class="total-usd-row">
+          <span>USD ($)</span>
+          <span id="total-usd" class="mono">$0.00</span>
+        </div>
+
+        <div class="ves-grid">
+          <div class="ves-box">
+            <div class="ves-box-label">Bolívares Exactos</div>
+            <div id="total-ves-exact" class="ves-box-val mono">Bs. 0,00</div>
+          </div>
+          <div class="ves-box highlight">
+            <div class="ves-box-label">Bs. Redondeado (10)</div>
+            <div id="total-ves-round" class="ves-box-val mono">Bs. 0</div>
+          </div>
+        </div>
+
+        <div class="pos-actions">
+          <button type="button" class="pos-act-btn" onclick="openChangeModal()">💵 Vuelto</button>
+          <button type="button" class="pos-act-btn" onclick="copyTicketWhatsApp()">📋 Copiar</button>
+          <button type="button" class="pos-act-btn danger" onclick="clearCart()">🗑️ Limpiar</button>
+        </div>
+      </div>
+
+      <div class="mode-tabs">
+        <button type="button" id="tab-ticket-btn" class="mode-tab active" onclick="switchRightTab('ticket')">🧾 Cuenta Actual</button>
+        <button type="button" id="tab-keypad-btn" class="mode-tab" onclick="switchRightTab('keypad')">🔢 Teclado Calculadora</button>
+      </div>
+
+      <div id="panel-ticket" class="ticket-panel">
+        <div id="ticket-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div id="panel-keypad" class="keypad-panel">
+        <div class="calc-screen">
+          <div class="calc-screen-top">
+            <span id="calc-expression" class="mono">Listo</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" id="calc-curr-usd" class="curr-pill active" onclick="setCalcCurrency('USD')">USD $</button>
+              <button type="button" id="calc-curr-ves" class="curr-pill" onclick="setCalcCurrency('VES')">Bs.</button>
+            </div>
+          </div>
+          <div id="calc-display" class="mono">0</div>
+          <div id="calc-converted" class="mono">= Bs. 0,00</div>
+        </div>
+
+        <div class="keys-grid mono">
+          <button type="button" class="key-btn op" onclick="calcClear()">C</button>
+          <button type="button" class="key-btn op" onclick="calcBackspace()">⌫</button>
+          <button type="button" class="key-btn op" onclick="calcOp('/')">÷</button>
+          <button type="button" class="key-btn op" onclick="calcOp('*')">×</button>
+
+          <button type="button" class="key-btn" onclick="calcDigit('7')">7</button>
+          <button type="button" class="key-btn" onclick="calcDigit('8')">8</button>
+          <button type="button" class="key-btn" onclick="calcDigit('9')">9</button>
+          <button type="button" class="key-btn op" onclick="calcOp('-')">−</button>
+
+          <button type="button" class="key-btn" onclick="calcDigit('4')">4</button>
+          <button type="button" class="key-btn" onclick="calcDigit('5')">5</button>
+          <button type="button" class="key-btn" onclick="calcDigit('6')">6</button>
+          <button type="button" class="key-btn op" onclick="calcOp('+')">+</button>
+
+          <button type="button" class="key-btn" onclick="calcDigit('1')">1</button>
+          <button type="button" class="key-btn" onclick="calcDigit('2')">2</button>
+          <button type="button" class="key-btn" onclick="calcDigit('3')">3</button>
+          <button type="button" class="key-btn eq" onclick="calcEquals()">=</button>
+
+          <button type="button" class="key-btn" onclick="calcDigit('0')">0</button>
+          <button type="button" class="key-btn" onclick="calcDigit('.')">.</button>
+          <button type="button" class="key-btn add-ticket" onclick="addCalcAmountToTicket()">+ Sumar a Cuenta</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: IMÁGENES Y ESCÁNER -->
+  <div id="image-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <strong style="font-size:15px;">📸 Lista de Precios en Imagen</strong>
+          <div style="font-size:11px; color:var(--muted);">Sube fotos de tu lista para verlas con zoom o escanear precios</div>
+        </div>
+        <button type="button" class="btn-icon" onclick="closeImageModal()">✕</button>
+      </div>
+
+      <div style="display:flex; gap:8px; padding:8px 16px; border-bottom:1px solid var(--border); background:var(--bg);">
+        <button type="button" id="img-tab-upload" class="cat-btn active" onclick="switchImageSubtab('upload')">1. Subir / Escanear</button>
+        <button type="button" id="img-tab-viewer" class="cat-btn" onclick="switchImageSubtab('viewer')">2. Visor Guardadas (<span id="modal-photo-count">0</span>)</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- SUBTAB UPLOAD -->
+        <div id="img-panel-upload" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="upload-zone">
+            <div style="font-size:28px;">🖼️</div>
+            <div style="font-weight:700; font-size:14px; margin-top:4px;">Sube una o varias fotos de tu lista actualizada</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Se guardan en tu dispositivo para consultarlas rápido en cualquier momento.</div>
+            <input id="price-image-input" type="file" accept="image/*" multiple style="display:none;" onchange="handleImageUpload(event)" />
+            <label for="price-image-input" class="file-btn-label">📁 Seleccionar Foto / Cámara</label>
+            <div style="margin-top:8px;">
+              <button type="button" id="restore-backup-btn" class="btn-elevated" style="display:none;" onclick="restorePriceBackup()">↩️ Restaurar Precios Anteriores</button>
+            </div>
+          </div>
+
+          <div id="uploaded-preview-area" style="display:none; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong style="font-size:12px;">Fotos guardadas:</strong>
+              <button type="button" class="cat-btn active" onclick="scanUploadedImagesWithOCR()">✨ Leer Precios de la Imagen</button>
+            </div>
+            <div id="preview-thumbnails" class="thumbs-grid"></div>
+          </div>
+
+          <div id="ocr-progress-box" style="display:none; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px;">
+              <span id="ocr-status-text" style="color:var(--accent); font-weight:700;">Analizando imagen...</span>
+              <span id="ocr-percent" class="mono">0%</span>
+            </div>
+            <div style="width:100%; height:8px; background:var(--elevated); border-radius:99px; overflow:hidden;">
+              <div id="ocr-bar" style="width:0%; height:100%; background:var(--accent);"></div>
+            </div>
+          </div>
+
+          <div id="ocr-results-box" style="display:none; background:var(--bg); border:1px solid var(--primary); border-radius:12px; padding:12px; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong style="color:var(--primary); font-size:13px;">Precios Detectados (Edita si hace falta)</strong>
+              <div id="detected-bcv-pill" style="display:none; align-items:center; gap:6px; font-size:12px;">
+                <span>Tasa BCV:</span>
+                <input id="detected-bcv-val" type="number" step="0.01" class="form-input mono" style="width:85px; padding:4px 6px;" />
+              </div>
+            </div>
+
+            <div style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:10px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Usar</th>
+                    <th>Producto</th>
+                    <th>Actual ($)</th>
+                    <th>Nuevo ($)</th>
+                  </tr>
+                </thead>
+                <tbody id="ocr-diff-tbody"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn-elevated" onclick="document.getElementById('ocr-results-box').style.display='none'">Cancelar</button>
+              <button type="button" class="cat-btn active" onclick="applyScannedPrices()">✅ Guardar Precios</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB VIEWER -->
+        <div id="img-panel-viewer" style="display:none; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--bg); padding:8px; border-radius:10px; border:1px solid var(--border);">
+            <div id="viewer-selector-btns" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn-icon" onclick="adjustZoom(-0.25)">➖</button>
+              <span id="zoom-level-label" class="mono" style="font-size:12px; min-width:42px; text-align:center;">100%</span>
+              <button type="button" class="btn-icon" onclick="adjustZoom(0.25)">➕</button>
+              <button type="button" class="btn-icon" onclick="resetZoom()">Ajustar</button>
+              <button type="button" class="btn-icon" style="color:var(--danger);" onclick="deleteCurrentViewerPhoto()">🗑️</button>
+            </div>
+          </div>
+
+          <div class="viewer-container">
+            <img id="viewer-main-img" src="" alt="Lista de precios" style="transform-origin:top left; max-width:none;" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: GESTIÓN DE PRODUCTOS -->
+  <div id="products-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:650px;">
+      <div class="modal-header">
+        <strong style="font-size:15px;">Gestionar Productos y Precios</strong>
+        <button type="button" class="btn-icon" onclick="closeProductsModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+          <strong style="font-size:12px; color:var(--primary);">+ Agregar Producto Nuevo</strong>
+          <div style="display:grid; grid-template-columns:2fr 1.5fr 1fr auto; gap:6px;">
+            <input id="new-prod-name" class="form-input" type="text" placeholder="Nombre..." />
+            <select id="new-prod-cat" class="form-input">
+              <option value="VÍVERES">VÍVERES</option>
+              <option value="COMBOS Y REFRESCOS">COMBOS Y REFRESCOS</option>
+              <option value="CHARCUTERÍA">CHARCUTERÍA</option>
+              <option value="HIGIENE">HIGIENE</option>
+              <option value="CHUCHERÍAS">CHUCHERÍAS</option>
+              <option value="FÁRMACOS">FÁRMACOS</option>
+            </select>
+            <input id="new-prod-price" class="form-input mono" type="number" step="0.01" placeholder="$" />
+            <button type="button" class="cat-btn active" onclick="addNewProduct()">Agregar</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input id="manage-search" class="form-input" type="text" placeholder="Filtrar para editar precio..." oninput="renderManageList()" />
+          <button type="button" class="btn-elevated" style="white-space:nowrap;" onclick="resetDefaultCatalog()">Restaurar Original</button>
+        </div>
+
+        <div id="manage-products-list" style="display:flex; flex-direction:column; gap:6px; max-height:48vh; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: VUELTO -->
+  <div id="change-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <strong style="font-size:15px;">💵 Calculadora de Vuelto</strong>
+        <button type="button" class="btn-icon" onclick="document.getElementById('change-modal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:12px; color:var(--muted);">Total a cobrar:</span>
+          <div style="text-align:right;" class="mono">
+            <div id="change-total-usd" style="font-weight:800; font-size:16px;">$0.00</div>
+            <div id="change-total-ves" style="font-size:12px; color:var(--primary); font-weight:700;">Bs. 0</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Cliente paga en Dólares ($):</div>
+          <div style="display:flex; gap:6px; margin-bottom:6px;">
+            <button type="button" class="btn-elevated mono" onclick="setPaidUSD(5)">$5</button>
+            <button type="button" class="btn-elevated mono" onclick="setPaidUSD(10)">$10</button>
+            <button type="button" class="btn-elevated mono" onclick="setPaidUSD(20)">$20</button>
+            <button type="button" class="btn-elevated mono" onclick="setPaidUSD(50)">$50</button>
+          </div>
+          <input id="paid-usd-input" class="form-input mono" type="number" step="0.01" placeholder="Monto en $" oninput="computeChange()" />
+        </div>
+
+        <div>
+          <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Y/o paga en Bolívares (Bs.):</div>
+          <input id="paid-ves-input" class="form-input mono" type="number" step="1" placeholder="Monto en Bs." oninput="computeChange()" />
+        </div>
+
+        <div style="background:rgba(16,185,129,0.12); border:1px solid var(--primary); border-radius:12px; padding:14px; text-align:center;">
+          <div style="font-size:12px; font-weight:700; color:var(--primary);">Vuelto a entregar</div>
+          <div id="change-result-usd" class="mono" style="font-size:24px; font-weight:800; margin-top:4px;">$0.00</div>
+          <div id="change-result-ves" class="mono" style="font-size:13px; font-weight:700; color:var(--primary);">o Bs. 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CATÁLOGO PRE-CARGADO (95 PRODUCTOS)
+    // =========================================================================
+    var DEFAULT_PRODUCTS = [
+      { id: 'c1', name: 'TEQUEÑOS', category: 'COMBOS Y REFRESCOS', price: 2.00 },
+      { id: 'c2', name: 'PASTELITOS', category: 'COMBOS Y REFRESCOS', price: 2.20 },
+      { id: 'c3', name: 'REFRESCO 350ML', category: 'COMBOS Y REFRESCOS', price: 0.65 },
+      { id: 'c4', name: 'COCA-COLA 1L', category: 'COMBOS Y REFRESCOS', price: 1.10 },
+      { id: 'c5', name: 'RETORNABLE', category: 'COMBOS Y REFRESCOS', price: 1.00 },
+      { id: 'c6', name: 'REFRESCO 1.5L', category: 'COMBOS Y REFRESCOS', price: 1.60 },
+      { id: 'c7', name: 'COCA-COLA 2L', category: 'COMBOS Y REFRESCOS', price: 1.80 },
+      { id: 'c8', name: 'JUGO DEL VALLE 500ML', category: 'COMBOS Y REFRESCOS', price: 0.82 },
+      { id: 'c9', name: 'JUGO DEL VALLE', category: 'COMBOS Y REFRESCOS', price: 1.67 },
+      { id: 'c10', name: 'JUGO P FRUBYS', category: 'COMBOS Y REFRESCOS', price: 0.70 },
+      { id: 'c11', name: 'JUGO UFRESH', category: 'COMBOS Y REFRESCOS', price: 0.60 },
+      { id: 'c12', name: 'JUGO FRUBYS', category: 'COMBOS Y REFRESCOS', price: 1.20 },
+      { id: 'c13', name: 'POWERADE', category: 'COMBOS Y REFRESCOS', price: 1.80 },
+      { id: 'c14', name: 'MALTA 1.5L', category: 'COMBOS Y REFRESCOS', price: 2.15 },
+      { id: 'c15', name: 'MALTA', category: 'COMBOS Y REFRESCOS', price: 1.10 },
+      { id: 'c16', name: 'AGUA', category: 'COMBOS Y REFRESCOS', price: 0.60 },
+      { id: 'c17', name: 'HELADOS', category: 'COMBOS Y REFRESCOS', price: 1.20 },
+      { id: 'c18', name: 'SALSA', category: 'COMBOS Y REFRESCOS', price: 0.40 },
+
+      { id: 'ch1', name: 'CHORIZO', category: 'CHARCUTERÍA', price: 8.00 },
+      { id: 'ch2', name: 'CARTÓN DE HUEVOS', category: 'CHARCUTERÍA', price: 8.00 },
+      { id: 'ch3', name: 'HUEVO POR UNIDAD', category: 'CHARCUTERÍA', price: 0.26 },
+      { id: 'ch4', name: 'JAMÓN', category: 'CHARCUTERÍA', price: 8.50 },
+      { id: 'ch5', name: 'JAMÓN AREPERO', category: 'CHARCUTERÍA', price: 8.50 },
+      { id: 'ch6', name: 'MEDIO CARTÓN DE HUEVOS', category: 'CHARCUTERÍA', price: 4.00 },
+      { id: 'ch7', name: 'MORTADELA', category: 'CHARCUTERÍA', price: 6.50 },
+      { id: 'ch8', name: 'MUSLOS DE POLLO', category: 'CHARCUTERÍA', price: 3.80 },
+      { id: 'ch9', name: 'NATA', category: 'CHARCUTERÍA', price: 4.00 },
+      { id: 'ch10', name: 'PUERCO', category: 'CHARCUTERÍA', price: 8.00 },
+      { id: 'ch11', name: 'QUESO (KG)', category: 'CHARCUTERÍA', price: 9.00 },
+      { id: 'ch12', name: 'SALCHICHA (1)', category: 'CHARCUTERÍA', price: 0.27 },
+      { id: 'ch13', name: 'SALCHICHA (22)', category: 'CHARCUTERÍA', price: 6.00 },
+
+      { id: 'v1', name: 'ACEITE 250ML', category: 'VÍVERES', price: 1.50 },
+      { id: 'v2', name: 'ACEITE 500ML', category: 'VÍVERES', price: 2.40 },
+      { id: 'v3', name: 'ACEITE 900ML', category: 'VÍVERES', price: 3.00 },
+      { id: 'v4', name: 'AJO', category: 'VÍVERES', price: 0.29 },
+      { id: 'v5', name: 'ALIÑO', category: 'VÍVERES', price: 0.35 },
+      { id: 'v6', name: 'ARROZ', category: 'VÍVERES', price: 1.30 },
+      { id: 'v7', name: 'AZÚCAR', category: 'VÍVERES', price: 1.80 },
+      { id: 'v8', name: 'BOKA', category: 'VÍVERES', price: 0.45 },
+      { id: 'v9', name: 'CAFÉ 100GR AMANECER', category: 'VÍVERES', price: 1.50 },
+      { id: 'v10', name: 'CAFÉ 100GR NONA', category: 'VÍVERES', price: 1.50 },
+      { id: 'v11', name: 'CAFÉ 200GR NONA', category: 'VÍVERES', price: 1.98 },
+      { id: 'v12', name: 'CAFÉ 200GR AMANECER', category: 'VÍVERES', price: 2.98 },
+      { id: 'v13', name: 'CAFÉ PEQUEÑO', category: 'VÍVERES', price: 0.70 },
+      { id: 'v14', name: 'CUBITO', category: 'VÍVERES', price: 0.15 },
+      { id: 'v15', name: 'HARINA JUANA', category: 'VÍVERES', price: 1.20 },
+      { id: 'v16', name: 'HARINA MIMASA', category: 'VÍVERES', price: 0.95 },
+      { id: 'v17', name: 'LECHE', category: 'VÍVERES', price: 2.60 },
+      { id: 'v18', name: 'MANTEQUILLA NELLY', category: 'VÍVERES', price: 1.80 },
+      { id: 'v19', name: 'MAYONESA', category: 'VÍVERES', price: 2.66 },
+      { id: 'v20', name: 'MAYONESA KRAFT', category: 'VÍVERES', price: 2.60 },
+      { id: 'v21', name: 'MAYONESA TETA', category: 'VÍVERES', price: 0.25 },
+      { id: 'v22', name: 'MANTEQUILLA MAVESA', category: 'VÍVERES', price: 1.95 },
+      { id: 'v23', name: 'MANTEQUILLA', category: 'VÍVERES', price: 1.50 },
+      { id: 'v24', name: 'MOSTAZA', category: 'VÍVERES', price: 0.25 },
+      { id: 'v25', name: 'PASTA CORTA', category: 'VÍVERES', price: 1.32 },
+      { id: 'v26', name: 'PASTA LARGA 1/2KG', category: 'VÍVERES', price: 1.10 },
+      { id: 'v27', name: 'PASTA LARGA KG', category: 'VÍVERES', price: 1.90 },
+      { id: 'v28', name: 'SAL', category: 'VÍVERES', price: 0.70 },
+      { id: 'v29', name: 'SALSA NEGRA', category: 'VÍVERES', price: 1.82 },
+      { id: 'v30', name: 'SALSA TOMATE', category: 'VÍVERES', price: 2.00 },
+      { id: 'v31', name: 'TRIFOGÓN', category: 'VÍVERES', price: 0.10 },
+
+      { id: 'h1', name: 'AROMAX', category: 'HIGIENE', price: 0.40 },
+      { id: 'h2', name: 'CHAMPÚ SAVITAL', category: 'HIGIENE', price: 0.70 },
+      { id: 'h3', name: 'CHAMPÚ PANTENE', category: 'HIGIENE', price: 0.60 },
+      { id: 'h4', name: 'CREMA DENTAL', category: 'HIGIENE', price: 1.80 },
+      { id: 'h5', name: 'DESODORANTE', category: 'HIGIENE', price: 0.70 },
+      { id: 'h6', name: 'JABÓN ALIVE', category: 'HIGIENE', price: 2.00 },
+      { id: 'h7', name: 'JABÓN ESPECIAL', category: 'HIGIENE', price: 1.15 },
+      { id: 'h8', name: 'JABÓN LEMON', category: 'HIGIENE', price: 1.10 },
+      { id: 'h9', name: 'JABÓN LLAVES', category: 'HIGIENE', price: 1.20 },
+      { id: 'h10', name: 'JABÓN 3B', category: 'HIGIENE', price: 1.30 },
+      { id: 'h11', name: 'JABÓN LLAVES POLVO', category: 'HIGIENE', price: 1.96 },
+      { id: 'h12', name: 'LISO', category: 'HIGIENE', price: 1.35 },
+      { id: 'h13', name: 'NUTRIBELLA', category: 'HIGIENE', price: 1.35 },
+      { id: 'h14', name: 'PAÑAL', category: 'HIGIENE', price: 0.40 },
+      { id: 'h15', name: 'PAPEL HIGIÉNICO', category: 'HIGIENE', price: 2.50 },
+      { id: 'h16', name: 'PAPEL HIGIÉNICO UNIDAD', category: 'HIGIENE', price: 0.60 },
+      { id: 'h17', name: 'RASURADORA', category: 'HIGIENE', price: 1.30 },
+      { id: 'h18', name: 'SUAVIZANTE', category: 'HIGIENE', price: 1.00 },
+      { id: 'h19', name: 'TOALLAS', category: 'HIGIENE', price: 0.15 },
+
+      { id: 'g1', name: 'BRINKY', category: 'CHUCHERÍAS', price: 0.35 },
+      { id: 'g2', name: 'CHEESETRIS', category: 'CHUCHERÍAS', price: 1.10 },
+      { id: 'g3', name: 'CHOCO SAFARI', category: 'CHUCHERÍAS', price: 0.60 },
+      { id: 'g4', name: 'CHUPETA', category: 'CHUCHERÍAS', price: 0.20 },
+      { id: 'g5', name: 'DE TODITO', category: 'CHUCHERÍAS', price: 1.30 },
+      { id: 'g6', name: 'DORITOS', category: 'CHUCHERÍAS', price: 1.30 },
+      { id: 'g7', name: 'FLIPS', category: 'CHUCHERÍAS', price: 0.85 },
+      { id: 'g8', name: 'FRUTY AROS', category: 'CHUCHERÍAS', price: 0.60 },
+      { id: 'g9', name: 'GALLETA FESTIVAL', category: 'CHUCHERÍAS', price: 0.45 },
+      { id: 'g10', name: 'GALLETA MARÍA PAQ', category: 'CHUCHERÍAS', price: 1.30 },
+      { id: 'g11', name: 'GALLETA MARÍA UNIDAD', category: 'CHUCHERÍAS', price: 0.14 },
+      { id: 'g12', name: 'GALLETA MUU', category: 'CHUCHERÍAS', price: 0.14 },
+      { id: 'g13', name: 'GALLETA RELLENA', category: 'CHUCHERÍAS', price: 0.85 },
+      { id: 'g14', name: 'LISITAZ', category: 'CHUCHERÍAS', price: 0.25 },
+      { id: 'g15', name: 'MAXCOCO', category: 'CHUCHERÍAS', price: 0.70 },
+      { id: 'g16', name: 'NUCITA CRUNCH', category: 'CHUCHERÍAS', price: 0.95 },
+      { id: 'g17', name: 'PEPITO', category: 'CHUCHERÍAS', price: 0.90 },
+      { id: 'g18', name: 'PLATANITO', category: 'CHUCHERÍAS', price: 0.60 },
+      { id: 'g19', name: 'RAQUETI', category: 'CHUCHERÍAS', price: 0.70 },
+      { id: 'g20', name: 'REVOLCONES', category: 'CHUCHERÍAS', price: 0.09 },
+      { id: 'g21', name: 'SALTITACOS', category: 'CHUCHERÍAS', price: 0.65 },
+      { id: 'g22', name: 'TOZIMIX', category: 'CHUCHERÍAS', price: 0.35 },
+      { id: 'g23', name: 'TRADICIONALES', category: 'CHUCHERÍAS', price: 0.40 },
+      { id: 'g24', name: 'TRULULU', category: 'CHUCHERÍAS', price: 0.10 },
+
+      { id: 'f1', name: 'IBUPROFENO', category: 'FÁRMACOS', price: 0.20 },
+      { id: 'f2', name: 'AMOXICILINA', category: 'FÁRMACOS', price: 0.28 },
+      { id: 'f3', name: 'VITAMINA C', category: 'FÁRMACOS', price: 3.00 },
+      { id: 'f4', name: 'NOXPIRIN', category: 'FÁRMACOS', price: 0.75 },
+      { id: 'f5', name: 'CETIRIZINA', category: 'FÁRMACOS', price: 0.15 },
+      { id: 'f6', name: 'CIPROFLOXACINA', category: 'FÁRMACOS', price: 0.26 },
+      { id: 'f7', name: 'DICLOFENAC', category: 'FÁRMACOS', price: 0.15 },
+      { id: 'f8', name: 'METRONIDAZOL', category: 'FÁRMACOS', price: 0.24 },
+      { id: 'f9', name: 'OMEPRAZOL', category: 'FÁRMACOS', price: 0.18 },
+      { id: 'f10', name: 'ACETAMINOFÉN', category: 'FÁRMACOS', price: 0.15 }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL
+    // =========================================================================
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function loadProducts() {
+      try {
+        var raw = safeGetStorage('vt_products');
+        if (!raw) return DEFAULT_PRODUCTS.slice();
+        var parsed = JSON.parse(raw);
+        return (Array.isArray(parsed) && parsed.length > 0) ? parsed : DEFAULT_PRODUCTS.slice();
+      } catch (e) {
+        return DEFAULT_PRODUCTS.slice();
+      }
+    }
+
+    var products = loadProducts();
+    var cart = [];
+    var activeCategory = 'TODOS';
+    var bcvRate = parseFloat(safeGetStorage('vt_bcv_rate')) || 936.96;
+
+    var calcCurrent = '0';
+    var calcPrev = null;
+    var calcOperator = null;
+    var calcResetNext = false;
+    var calcCurrency = 'USD';
+
+    var savedPhotos = [];
+    var currentViewerIndex = 0;
+    var viewerZoom = 1;
+    var scannedCandidates = [];
+
+    // =========================================================================
+    // 3. TEMAS DE COLORES
+    // =========================================================================
+    function setTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      safeSetStorage('vt_theme', themeName);
+      var dots = document.querySelectorAll('[data-theme-dot]');
+      for (var i = 0; i < dots.length; i++) {
+        var isCurrent = dots[i].getAttribute('data-theme-dot') === themeName;
+        if (isCurrent) dots[i].classList.add('active');
+        else dots[i].classList.remove('active');
+      }
+    }
+
+    // =========================================================================
+    // 4. TASA BCV DIARIA
+    // =========================================================================
+    function fetchBCVRate(manualTrigger) {
+      var dot = document.getElementById('bcv-dot');
+      fetch('https://ve.dolarapi.com/v1/dolares/oficial')
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data && data.promedio) {
+            bcvRate = parseFloat(data.promedio);
+            document.getElementById('bcv-input').value = bcvRate.toFixed(2);
+            safeSetStorage('vt_bcv_rate', bcvRate.toString());
+            var d = new Date();
+            var today = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2);
+            safeSetStorage('vt_bcv_date', today);
+            document.getElementById('bcv-date').textContent = '(' + today + ')';
+            dot.style.background = 'var(--primary)';
+            recalculateAll();
+            if (manualTrigger) showToast('Tasa BCV actualizada: Bs. ' + bcvRate.toFixed(2));
+          }
+        })
+        .catch(function() {
+          dot.style.background = 'var(--accent)';
+          var savedDate = safeGetStorage('vt_bcv_date');
+          if (savedDate) document.getElementById('bcv-date').textContent = '(' + savedDate + ')';
+          if (manualTrigger) showToast('Sin internet para BCV. Usando tasa guardada.');
+        });
+    }
+
+    document.getElementById('bcv-input').addEventListener('input', function(e) {
+      var val = parseFloat(e.target.value);
+      if (!isNaN(val) && val > 0) {
+        bcvRate = val;
+        safeSetStorage('vt_bcv_rate', bcvRate.toString());
+        recalculateAll();
+      }
+    });
+
+    // =========================================================================
+    // 5. REDONDEO Y FORMATO
+    // =========================================================================
+    function roundCommercialVES(amount) {
+      if (amount <= 0) return 0;
+      return Math.ceil(amount / 10) * 10;
+    }
+
+    function formatVES(num, decimals) {
+      try {
+        return num.toLocaleString('es-VE', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      } catch (e) {
+        return num.toFixed(decimals);
+      }
+    }
+
+    // =========================================================================
+    // 6. CATÁLOGO Y CATEGORÍAS
+    // =========================================================================
+    function getCategories() {
+      var list = ['TODOS'];
+      for (var i = 0; i < products.length; i++) {
+        if (list.indexOf(products[i].category) === -1) {
+          list.push(products[i].category);
+        }
+      }
+      return list;
+    }
+
+    function renderCategories() {
+      var container = document.getElementById('category-tabs');
+      var cats = getCategories();
+      var html = '';
+      for (var i = 0; i < cats.length; i++) {
+        var cat = cats[i];
+        var cls = (cat === activeCategory) ? 'cat-btn active' : 'cat-btn';
+        html += '<button type="button" class="' + cls + '" onclick="selectCategory(\'' + cat + '\')">' + cat + '</button>';
+      }
+      container.innerHTML = html;
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      var grid = document.getElementById('catalog-grid');
+      var query = document.getElementById('search-input').value.trim().toLowerCase();
+      document.getElementById('clear-search').style.display = query ? 'block' : 'none';
+
+      var filtered = [];
+      for (var i = 0; i < products.length; i++) {
+        var p = products[i];
+        var matchCat = (activeCategory === 'TODOS' || p.category === activeCategory);
+        var matchQuery = (!query || p.name.toLowerCase().indexOf(query) !== -1 || p.category.toLowerCase().indexOf(query) !== -1);
+        if (matchCat && matchQuery) filtered.push(p);
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--muted); font-size:13px;">No se encontraron productos.</div>';
+        return;
+      }
+
+      var html = '';
+      for (var j = 0; j < filtered.length; j++) {
+        var item = filtered[j];
+        var inCartQty = 0;
+        for (var k = 0; k < cart.length; k++) {
+          if (cart[k].id === item.id) { inCartQty = cart[k].qty; break; }
+        }
+        var vesRound = roundCommercialVES(item.price * bcvRate);
+        var cardClass = inCartQty > 0 ? 'prod-card in-cart' : 'prod-card';
+        var badge = inCartQty > 0 ? '<span class="qty-badge mono">' + inCartQty + '</span>' : '';
+
+        html += '<button type="button" class="' + cardClass + '" onclick="addToCart(\'' + item.id + '\')">' +
+          badge +
+          '<div>' +
+            '<div class="prod-cat">' + item.category + '</div>' +
+            '<div class="prod-name">' + item.name + '</div>' +
+          '</div>' +
+          '<div class="prod-prices mono">' +
+            '<span class="price-usd">$' + item.price.toFixed(2) + '</span>' +
+            '<span class="price-ves">Bs.' + formatVES(vesRound, 0) + '</span>' +
+          '</div>' +
+        '</button>';
+      }
+      grid.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 7. CARRITO Y CÁLCULO DE TOTALES
+    // =========================================================================
+    function addToCart(productId) {
+      var prod = null;
+      for (var i = 0; i < products.length; i++) {
+        if (products[i].id === productId) { prod = products[i]; break; }
+      }
+      if (!prod) return;
+
+      var found = false;
+      for (var j = 0; j < cart.length; j++) {
+        if (cart[j].id === productId) {
+          cart[j].qty += 1;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        cart.push({ id: prod.id, name: prod.name, category: prod.category, price: prod.price, qty: 1 });
+      }
+      recalculateAll();
+    }
+
+    function updateQty(productId, delta) {
+      for (var i = 0; i < cart.length; i++) {
+        if (cart[i].id === productId) {
+          cart[i].qty += delta;
+          if (cart[i].qty <= 0) cart.splice(i, 1);
+          break;
+        }
+      }
+      recalculateAll();
+    }
+
+    function clearCart() {
+      if (cart.length === 0) return;
+      cart = [];
+      recalculateAll();
+      showToast('Cuenta limpiada');
+    }
+
+    function recalculateAll() {
+      var totalUSD = 0;
+      var totalItems = 0;
+      for (var i = 0; i < cart.length; i++) {
+        totalUSD += cart[i].price * cart[i].qty;
+        totalItems += cart[i].qty;
+      }
+      var totalVESExact = totalUSD * bcvRate;
+      var totalVESRound = roundCommercialVES(totalVESExact);
+
+      document.getElementById('total-usd').textContent = '$' + totalUSD.toFixed(2);
+      document.getElementById('total-ves-exact').textContent = 'Bs. ' + formatVES(totalVESExact, 2);
+      document.getElementById('total-ves-round').textContent = 'Bs. ' + formatVES(totalVESRound, 0);
+      document.getElementById('items-count-badge').textContent = totalItems + (totalItems === 1 ? ' artículo' : ' artículos');
+
+      renderTicket();
+      renderCatalog();
+      updateCalcConversion();
+    }
+
+    function renderTicket() {
+      var container = document.getElementById('ticket-list');
+      if (cart.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:45px 10px; color:var(--muted); font-size:12px;">🛒<br>Toca cualquier producto de la lista para sumarlo</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < cart.length; i++) {
+        var item = cart[i];
+        var sub = item.price * item.qty;
+        html += '<div class="ticket-item">' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + item.name + '</div>' +
+            '<div class="mono" style="font-size:11px; color:var(--muted);">' + item.qty + ' × $' + item.price.toFixed(2) + ' = <strong style="color:var(--primary);">$' + sub.toFixed(2) + '</strong></div>' +
+          '</div>' +
+          '<div class="qty-controls">' +
+            '<button type="button" class="qty-btn" onclick="updateQty(\'' + item.id + '\', -1)">−</button>' +
+            '<span class="mono" style="font-size:12px; font-weight:800; width:18px; text-align:center;">' + item.qty + '</span>' +
+            '<button type="button" class="qty-btn" onclick="updateQty(\'' + item.id + '\', 1)">+</button>' +
+          '</div>' +
+        '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function copyTicketWhatsApp() {
+      if (cart.length === 0) {
+        showToast('La cuenta está vacía');
+        return;
+      }
+      var totalUSD = 0;
+      var lines = ['*VARIEDADES TERESITA*'];
+      for (var i = 0; i < cart.length; i++) {
+        var item = cart[i];
+        var sub = item.price * item.qty;
+        totalUSD += sub;
+        lines.push('• ' + item.qty + 'x ' + item.name + ': $' + sub.toFixed(2));
+      }
+      var totalVESRound = roundCommercialVES(totalUSD * bcvRate);
+      lines.push('');
+      lines.push('*Total USD:* $' + totalUSD.toFixed(2));
+      lines.push('*Total Bs:* Bs. ' + formatVES(totalVESRound, 0) + ' (Tasa: ' + bcvRate.toFixed(2) + ')');
+
+      var text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast('¡Cuenta copiada para WhatsApp!');
+        });
+      } else {
+        showToast('Cuenta lista');
+      }
+    }
+
+    // =========================================================================
+    // 8. TECLADO DE CALCULADORA
+    // =========================================================================
+    function switchRightTab(tab) {
+      var isTicket = (tab === 'ticket');
+      document.getElementById('panel-ticket').style.display = isTicket ? 'flex' : 'none';
+      document.getElementById('panel-keypad').style.display = isTicket ? 'none' : 'flex';
+      document.getElementById('tab-ticket-btn').className = isTicket ? 'mode-tab active' : 'mode-tab';
+      document.getElementById('tab-keypad-btn').className = !isTicket ? 'mode-tab active' : 'mode-tab';
+    }
+
+    function setCalcCurrency(curr) {
+      calcCurrency = curr;
+      document.getElementById('calc-curr-usd').className = (curr === 'USD') ? 'curr-pill active' : 'curr-pill';
+      document.getElementById('calc-curr-ves').className = (curr === 'VES') ? 'curr-pill active' : 'curr-pill';
+      updateCalcConversion();
+    }
+
+    function updateCalcScreen() {
+      document.getElementById('calc-display').textContent = calcCurrent;
+      document.getElementById('calc-expression').textContent = (calcPrev !== null && calcOperator) ? (calcPrev + ' ' + calcOperator) : 'Listo';
+      updateCalcConversion();
+    }
+
+    function updateCalcConversion() {
+      var val = parseFloat(calcCurrent) || 0;
+      var convEl = document.getElementById('calc-converted');
+      if (calcCurrency === 'USD') {
+        convEl.textContent = '= Bs. ' + formatVES(val * bcvRate, 2) + ' (Red: Bs. ' + formatVES(roundCommercialVES(val * bcvRate), 0) + ')';
+      } else {
+        convEl.textContent = '= $' + (val / bcvRate).toFixed(2) + ' USD';
+      }
+    }
+
+    function calcDigit(d) {
+      if (calcResetNext) {
+        calcCurrent = (d === '.') ? '0.' : d;
+        calcResetNext = false;
+      } else {
+        if (d === '.' && calcCurrent.indexOf('.') !== -1) return;
+        calcCurrent = (calcCurrent === '0' && d !== '.') ? d : (calcCurrent + d);
+      }
+      updateCalcScreen();
+    }
+
+    function calcClear() {
+      calcCurrent = '0';
+      calcPrev = null;
+      calcOperator = null;
+      calcResetNext = false;
+      updateCalcScreen();
+    }
+
+    function calcBackspace() {
+      calcCurrent = calcCurrent.length > 1 ? calcCurrent.slice(0, -1) : '0';
+      updateCalcScreen();
+    }
+
+    function calcOp(op) {
+      if (calcOperator && !calcResetNext) calcEquals();
+      calcPrev = parseFloat(calcCurrent);
+      calcOperator = op;
+      calcResetNext = true;
+      updateCalcScreen();
+    }
+
+    function calcEquals() {
+      if (calcPrev === null || !calcOperator) return;
+      var curr = parseFloat(calcCurrent);
+      var res = 0;
+      if (calcOperator === '+') res = calcPrev + curr;
+      if (calcOperator === '-') res = calcPrev - curr;
+      if (calcOperator === '*') res = calcPrev * curr;
+      if (calcOperator === '/') res = (curr !== 0) ? (calcPrev / curr) : 0;
+      calcCurrent = parseFloat(res.toFixed(4)).toString();
+      calcPrev = null;
+      calcOperator = null;
+      calcResetNext = true;
+      updateCalcScreen();
+    }
+
+    function addCalcAmountToTicket() {
+      var rawVal = parseFloat(calcCurrent);
+      if (isNaN(rawVal) || rawVal <= 0) {
+        showToast('Ingresa un monto mayor a 0');
+        return;
+      }
+      var usdAmount = (calcCurrency === 'USD') ? rawVal : parseFloat((rawVal / bcvRate).toFixed(2));
+      cart.push({
+        id: 'custom_' + Date.now(),
+        name: (calcCurrency === 'USD') ? ('Monto Libre ($' + usdAmount.toFixed(2) + ')') : ('Monto Libre (Bs.' + rawVal + ')'),
+        category: 'OTROS',
+        price: usdAmount,
+        qty: 1
+      });
+      calcClear();
+      recalculateAll();
+      switchRightTab('ticket');
+      showToast('Sumado $' + usdAmount.toFixed(2) + ' a la cuenta');
+    }
+
+    // =========================================================================
+    // 9. VUELTO
+    // =========================================================================
+    function openChangeModal() {
+      var totalUSD = 0;
+      for (var i = 0; i < cart.length; i++) totalUSD += cart[i].price * cart[i].qty;
+      var totalVES = roundCommercialVES(totalUSD * bcvRate);
+      document.getElementById('change-total-usd').textContent = '$' + totalUSD.toFixed(2);
+      document.getElementById('change-total-ves').textContent = 'Bs. ' + formatVES(totalVES, 0);
+      document.getElementById('paid-usd-input').value = '';
+      document.getElementById('paid-ves-input').value = '';
+      computeChange();
+      document.getElementById('change-modal').classList.add('open');
+    }
+
+    function setPaidUSD(amount) {
+      document.getElementById('paid-usd-input').value = amount;
+      computeChange();
+    }
+
+    function computeChange() {
+      var totalUSD = 0;
+      for (var i = 0; i < cart.length; i++) totalUSD += cart[i].price * cart[i].qty;
+      var paidUSD = parseFloat(document.getElementById('paid-usd-input').value) || 0;
+      var paidVES = parseFloat(document.getElementById('paid-ves-input').value) || 0;
+      var diffUSD = (paidUSD + (paidVES / bcvRate)) - totalUSD;
+
+      var resUsdEl = document.getElementById('change-result-usd');
+      var resVesEl = document.getElementById('change-result-ves');
+
+      if (diffUSD < -0.009) {
+        var faltaUSD = Math.abs(diffUSD);
+        resUsdEl.textContent = 'Falta $' + faltaUSD.toFixed(2);
+        resUsdEl.style.color = 'var(--danger)';
+        resVesEl.textContent = 'o Bs. ' + formatVES(roundCommercialVES(faltaUSD * bcvRate), 0);
+      } else {
+        var vueltoUSD = Math.max(0, diffUSD);
+        resUsdEl.textContent = '$' + vueltoUSD.toFixed(2);
+        resUsdEl.style.color = 'var(--text)';
+        resVesEl.textContent = 'o Bs. ' + formatVES(roundCommercialVES(vueltoUSD * bcvRate), 0);
+      }
+    }
+
+    // =========================================================================
+    // 10. GESTIÓN DE IMÁGENES + VISOR ZOOM + ESCÁNER OCR BAJO DEMANDA
+    // =========================================================================
+    var DB_NAME = 'VariedadesTeresitaDB';
+    var STORE_NAME = 'price_images';
+
+    function openDB(callback) {
+      try {
+        if (!window.indexedDB) return callback(null);
+        var req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function(e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = function() { callback(req.result); };
+        req.onerror = function() { callback(null); };
+      } catch (e) {
+        callback(null);
+      }
+    }
+
+    function loadSavedPhotosFromDB() {
+      openDB(function(db) {
+        if (!db) return;
+        try {
+          var tx = db.transaction(STORE_NAME, 'readonly');
+          var req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = function() {
+            savedPhotos = req.result || [];
+            updatePhotoUIState();
+          };
+        } catch (e) {}
+      });
+    }
+
+    function savePhotoToDB(photoObj) {
+      openDB(function(db) {
+        if (!db) return;
+        try {
+          var tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(photoObj);
+        } catch (e) {}
+      });
+    }
+
+    function deletePhotoFromDB(id) {
+      openDB(function(db) {
+        if (!db) return;
+        try {
+          var tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+        } catch (e) {}
+      });
+    }
+
+    function updatePhotoUIState() {
+      var count = savedPhotos.length;
+      var shortcutBtn = document.getElementById('view-saved-photo-btn');
+      document.getElementById('saved-photos-count').textContent = count;
+      document.getElementById('modal-photo-count').textContent = count;
+      shortcutBtn.style.display = count > 0 ? 'flex' : 'none';
+
+      var hasBackup = !!safeGetStorage('vt_products_backup');
+      document.getElementById('restore-backup-btn').style.display = hasBackup ? 'inline-block' : 'none';
+
+      renderUploadedThumbnails();
+    }
+
+    function openImageModal(subtab) {
+      document.getElementById('image-modal').classList.add('open');
+      switchImageSubtab(subtab || 'upload');
+    }
+
+    function closeImageModal() {
+      document.getElementById('image-modal').classList.remove('open');
+    }
+
+    function switchImageSubtab(subtab) {
+      var isUpload = (subtab === 'upload');
+      document.getElementById('img-panel-upload').style.display = isUpload ? 'flex' : 'none';
+      document.getElementById('img-panel-viewer').style.display = isUpload ? 'none' : 'flex';
+      document.getElementById('img-tab-upload').className = isUpload ? 'cat-btn active' : 'cat-btn';
+      document.getElementById('img-tab-viewer').className = !isUpload ? 'cat-btn active' : 'cat-btn';
+      if (!isUpload) renderPhotoViewer();
+    }
+
+    function handleImageUpload(event) {
+      var files = event.target.files;
+      if (!files || files.length === 0) return;
+
+      for (var i = 0; i < files.length; i++) {
+        (function(file) {
+          var reader = new FileReader();
+          reader.onload = function(e) {
+            var photoObj = {
+              id: 'img_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+              name: file.name,
+              dataUrl: e.target.result
+            };
+            savedPhotos.push(photoObj);
+            savePhotoToDB(photoObj);
+            updatePhotoUIState();
+          };
+          reader.readAsDataURL(file);
+        })(files[i]);
+      }
+      showToast('Imagen(es) cargada(s) correctamente');
+    }
+
+    function renderUploadedThumbnails() {
+      var area = document.getElementById('uploaded-preview-area');
+      var container = document.getElementById('preview-thumbnails');
+      if (savedPhotos.length === 0) {
+        area.style.display = 'none';
+        return;
+      }
+      area.style.display = 'flex';
+      var html = '';
+      for (var i = 0; i < savedPhotos.length; i++) {
+        var p = savedPhotos[i];
+        html += '<div class="thumb-card">' +
+          '<img src="' + p.dataUrl + '" alt="Lista" onclick="currentViewerIndex=' + i + '; switchImageSubtab(\'viewer\');" />' +
+          '<div class="thumb-footer">' +
+            '<strong>Hoja #' + (i + 1) + '</strong>' +
+            '<button type="button" style="color:var(--danger); font-weight:700;" onclick="removeSavedPhoto(\'' + p.id + '\')">Borrar</button>' +
+          '</div>' +
+        '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function removeSavedPhoto(id) {
+      var next = [];
+      for (var i = 0; i < savedPhotos.length; i++) {
+        if (savedPhotos[i].id !== id) next.push(savedPhotos[i]);
+      }
+      savedPhotos = next;
+      deletePhotoFromDB(id);
+      if (currentViewerIndex >= savedPhotos.length) currentViewerIndex = Math.max(0, savedPhotos.length - 1);
+      updatePhotoUIState();
+      renderPhotoViewer();
+    }
+
+    function renderPhotoViewer() {
+      var selector = document.getElementById('viewer-selector-btns');
+      var imgEl = document.getElementById('viewer-main-img');
+      if (savedPhotos.length === 0) {
+        selector.innerHTML = '<span style="font-size:12px; color:var(--muted);">No hay imágenes guardadas.</span>';
+        imgEl.src = '';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < savedPhotos.length; i++) {
+        var cls = (i === currentViewerIndex) ? 'cat-btn active' : 'cat-btn';
+        html += '<button type="button" class="' + cls + '" onclick="currentViewerIndex=' + i + '; renderPhotoViewer();">Lista #' + (i + 1) + '</button>';
+      }
+      selector.innerHTML = html;
+      imgEl.src = savedPhotos[currentViewerIndex].dataUrl;
+      resetZoom();
+    }
+
+    function adjustZoom(delta) {
+      viewerZoom = Math.min(3.5, Math.max(0.5, viewerZoom + delta));
+      document.getElementById('viewer-main-img').style.transform = 'scale(' + viewerZoom + ')';
+      document.getElementById('zoom-level-label').textContent = Math.round(viewerZoom * 100) + '%';
+    }
+
+    function resetZoom() {
+      viewerZoom = 1;
+      document.getElementById('viewer-main-img').style.transform = 'scale(1)';
+      document.getElementById('zoom-level-label').textContent = '100%';
+    }
+
+    function deleteCurrentViewerPhoto() {
+      if (savedPhotos[currentViewerIndex]) {
+        removeSavedPhoto(savedPhotos[currentViewerIndex].id);
+      }
+    }
+
+    // Carga dinámica de Tesseract solo cuando el usuario pulsa "Leer Precios"
+    function ensureTesseractLoaded(cb) {
+      if (window.Tesseract) return cb(true);
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload = function() { cb(true); };
+      s.onerror = function() { cb(false); };
+      document.head.appendChild(s);
+    }
+
+    function scanUploadedImagesWithOCR() {
+      if (savedPhotos.length === 0) return;
+      var progBox = document.getElementById('ocr-progress-box');
+      var statusText = document.getElementById('ocr-status-text');
+      var percentEl = document.getElementById('ocr-percent');
+      var barEl = document.getElementById('ocr-bar');
+      var resultsBox = document.getElementById('ocr-results-box');
+
+      progBox.style.display = 'block';
+      resultsBox.style.display = 'none';
+      statusText.textContent = 'Cargando motor de lectura...';
+      percentEl.textContent = '5%';
+      barEl.style.width = '5%';
+
+      ensureTesseractLoaded(function(ok) {
+        if (!ok || !window.Tesseract) {
+          progBox.style.display = 'none';
+          showToast('No se pudo cargar el escáner (sin internet). Usa el visor de foto.');
+          return;
+        }
+
+        var idx = 0;
+        var fullText = '';
+
+        function processNext() {
+          if (idx >= savedPhotos.length) {
+            progBox.style.display = 'none';
+            parseOCRTextToCandidates(fullText);
+            return;
+          }
+          statusText.textContent = 'Leyendo imagen ' + (idx + 1) + ' de ' + savedPhotos.length + '...';
+          Tesseract.recognize(savedPhotos[idx].dataUrl, 'spa', {
+            logger: function(m) {
+              if (m.status === 'recognizing text') {
+                var pct = Math.round(((idx + m.progress) / savedPhotos.length) * 100);
+                percentEl.textContent = pct + '%';
+                barEl.style.width = pct + '%';
+              }
+            }
+          }).then(function(res) {
+            fullText += '\n' + res.data.text;
+            idx++;
+            processNext();
+          }).catch(function() {
+            progBox.style.display = 'none';
+            showToast('Error al leer la imagen. Puedes verla ampliada en el visor.');
+          });
+        }
+        processNext();
+      });
+    }
+
+    function normalizeStr(str) {
+      return str.toUpperCase().replace(/[ÁÀÄ]/g, 'A').replace(/[ÉÈË]/g, 'E').replace(/[ÍÌÏ]/g, 'I').replace(/[ÓÒÖ]/g, 'O').replace(/[ÚÙÜ]/g, 'U').replace(/[^A-Z0-9\s]/g, '').trim();
+    }
+
+    function parseOCRTextToCandidates(rawText) {
+      var lines = rawText.split(/\r?\n/);
+      scannedCandidates = [];
+
+      var bcvMatch = rawText.match(/TASA\s*BCV[^\d]*(\d{2,4}[.,]\d{1,2})/i);
+      var bcvPill = document.getElementById('detected-bcv-pill');
+      if (bcvMatch) {
+        var detectedRate = parseFloat(bcvMatch[1].replace(',', '.'));
+        if (!isNaN(detectedRate) && detectedRate > 10) {
+          document.getElementById('detected-bcv-val').value = detectedRate.toFixed(2);
+          bcvPill.style.display = 'flex';
+        }
+      } else {
+        bcvPill.style.display = 'none';
+      }
+
+      for (var i = 0; i < products.length; i++) {
+        var prod = products[i];
+        var words = normalizeStr(prod.name).split(/\s+/).filter(function(w) { return w.length >= 3; });
+        if (words.length === 0) continue;
+
+        for (var j = 0; j < lines.length; j++) {
+          var normLine = normalizeStr(lines[j]);
+          var allFound = true;
+          for (var w = 0; w < words.length; w++) {
+            if (normLine.indexOf(words[w]) === -1) { allFound = false; break; }
+          }
+          if (allFound) {
+            var nums = lines[j].match(/\d+[.,]\d{1,2}/g);
+            if (nums && nums.length > 0) {
+              var candidatePrice = parseFloat(nums[0].replace(',', '.'));
+              if (!isNaN(candidatePrice) && candidatePrice > 0 && candidatePrice < 100) {
+                scannedCandidates.push({
+                  id: prod.id,
+                  name: prod.name,
+                  oldPrice: prod.price,
+                  newPrice: candidatePrice,
+                  checked: Math.abs(candidatePrice - prod.price) > 0.001
+                });
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      var tbody = document.getElementById('ocr-diff-tbody');
+      if (scannedCandidates.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--muted);">No se detectaron cambios claros. Puedes consultar la foto ampliada en la pestaña <b>"2. Visor Guardadas"</b>.</td></tr>';
+      } else {
+        var html = '';
+        for (var k = 0; k < scannedCandidates.length; k++) {
+          var c = scannedCandidates[k];
+          html += '<tr>' +
+            '<td><input type="checkbox" ' + (c.checked ? 'checked' : '') + ' onchange="scannedCandidates[' + k + '].checked=this.checked" /></td>' +
+            '<td><strong>' + c.name + '</strong></td>' +
+            '<td class="mono">$' + c.oldPrice.toFixed(2) + '</td>' +
+            '<td><input type="number" step="0.01" value="' + c.newPrice.toFixed(2) + '" class="form-input mono" style="width:75px; padding:3px 6px;" onchange="scannedCandidates[' + k + '].newPrice=parseFloat(this.value)||' + c.oldPrice + '" /></td>' +
+          '</tr>';
+        }
+        tbody.innerHTML = html;
+      }
+      document.getElementById('ocr-results-box').style.display = 'flex';
+    }
+
+    function applyScannedPrices() {
+      safeSetStorage('vt_products_backup', JSON.stringify(products));
+      var updatedCount = 0;
+      for (var i = 0; i < scannedCandidates.length; i++) {
+        var cand = scannedCandidates[i];
+        if (cand.checked && cand.newPrice > 0) {
+          for (var j = 0; j < products.length; j++) {
+            if (products[j].id === cand.id) {
+              products[j].price = cand.newPrice;
+              updatedCount++;
+              break;
+            }
+          }
+        }
+      }
+
+      var bcvPill = document.getElementById('detected-bcv-pill');
+      if (bcvPill.style.display !== 'none') {
+        var newRate = parseFloat(document.getElementById('detected-bcv-val').value);
+        if (!isNaN(newRate) && newRate > 10) {
+          bcvRate = newRate;
+          document.getElementById('bcv-input').value = bcvRate.toFixed(2);
+          safeSetStorage('vt_bcv_rate', bcvRate.toString());
+        }
+      }
+
+      safeSetStorage('vt_products', JSON.stringify(products));
+      updatePhotoUIState();
+      recalculateAll();
+      document.getElementById('ocr-results-box').style.display = 'none';
+      closeImageModal();
+      showToast('Se actualizaron ' + updatedCount + ' precios');
+    }
+
+    function restorePriceBackup() {
+      var backup = safeGetStorage('vt_products_backup');
+      if (!backup) return;
+      products = JSON.parse(backup);
+      safeSetStorage('vt_products', JSON.stringify(products));
+      recalculateAll();
+      showToast('Precios anteriores restaurados');
+    }
+
+    // =========================================================================
+    // 11. GESTIÓN MANUAL DE PRODUCTOS
+    // =========================================================================
+    function openProductsModal() {
+      document.getElementById('products-modal').classList.add('open');
+      renderManageList();
+    }
+
+    function closeProductsModal() {
+      document.getElementById('products-modal').classList.remove('open');
+    }
+
+    function renderManageList() {
+      var q = document.getElementById('manage-search').value.trim().toLowerCase();
+      var container = document.getElementById('manage-products-list');
+      var html = '';
+      for (var i = 0; i < products.length; i++) {
+        var p = products[i];
+        if (q && p.name.toLowerCase().indexOf(q) === -1 && p.category.toLowerCase().indexOf(q) === -1) continue;
+        html += '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:7px 10px;">' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div style="font-size:12px; font-weight:700;">' + p.name + '</div>' +
+            '<div style="font-size:10px; color:var(--muted);">' + p.category + '</div>' +
+          '</div>' +
+          '<div style="display:flex; align-items:center; gap:6px;">' +
+            '<span style="color:var(--primary); font-weight:800; font-size:12px;">$</span>' +
+            '<input type="number" step="0.01" value="' + p.price.toFixed(2) + '" class="form-input mono" style="width:75px; padding:4px 6px;" onchange="editProductPrice(\'' + p.id + '\', this.value)" />' +
+            '<button type="button" class="btn-icon" style="color:var(--danger);" onclick="deleteProduct(\'' + p.id + '\')">🗑️</button>' +
+          '</div>' +
+        '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function editProductPrice(id, val) {
+      var num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      safeSetStorage('vt_products_backup', JSON.stringify(products));
+      for (var i = 0; i < products.length; i++) {
+        if (products[i].id === id) { products[i].price = num; break; }
+      }
+      safeSetStorage('vt_products', JSON.stringify(products));
+      recalculateAll();
+      updatePhotoUIState();
+    }
+
+    function addNewProduct() {
+      var name = document.getElementById('new-prod-name').value.trim().toUpperCase();
+      var cat = document.getElementById('new-prod-cat').value;
+      var price = parseFloat(document.getElementById('new-prod-price').value);
+      if (!name || isNaN(price) || price <= 0) {
+        showToast('Completa el nombre y un precio válido');
+        return;
+      }
+      products.unshift({ id: 'custom_' + Date.now(), name: name, category: cat, price: price });
+      safeSetStorage('vt_products', JSON.stringify(products));
+      document.getElementById('new-prod-name').value = '';
+      document.getElementById('new-prod-price').value = '';
+      renderCategories();
+      renderManageList();
+      recalculateAll();
+      showToast('Producto agregado');
+    }
+
+    function deleteProduct(id) {
+      safeSetStorage('vt_products_backup', JSON.stringify(products));
+      var next = [];
+      for (var i = 0; i < products.length; i++) {
+        if (products[i].id !== id) next.push(products[i]);
+      }
+      products = next;
+      safeSetStorage('vt_products', JSON.stringify(products));
+      renderManageList();
+      recalculateAll();
+      updatePhotoUIState();
+    }
+
+    function resetDefaultCatalog() {
+      safeSetStorage('vt_products_backup', JSON.stringify(products));
+      products = DEFAULT_PRODUCTS.slice();
+      safeSetStorage('vt_products', JSON.stringify(products));
+      renderCategories();
+      renderManageList();
+      recalculateAll();
+      showToast('Catálogo restaurado');
+    }
+
+    // =========================================================================
+    // 12. UTILIDADES & ARRANQUE INMEDIATO
+    // =========================================================================
+    function showToast(msg) {
+      var toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { toast.style.display = 'none'; }, 2800);
+    }
+
+    var savedTheme = safeGetStorage('vt_theme') || 'emerald';
+    setTheme(savedTheme);
+    document.getElementById('bcv-input').value = bcvRate.toFixed(2);
+    renderCategories();
+    recalculateAll();
+    loadSavedPhotosFromDB();
+    fetchBCVRate(false);
+  </script>
+</body>
+</html>
